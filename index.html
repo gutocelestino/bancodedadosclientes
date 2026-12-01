@@ -1186,6 +1186,9 @@ function docsEditorKeydown(event){
  if(event.key!=="Enter"||event.shiftKey)return;
  const sel=window.getSelection();
  if(!sel||!sel.rangeCount||!editor.contains(sel.getRangeAt(0).startContainer))return;
+ const activeNode=sel.getRangeAt(0).startContainer;
+ const activeElement=activeNode.nodeType===1?activeNode:activeNode.parentElement;
+ if(activeElement&&activeElement.closest("ol li"))return;
  event.preventDefault();
  const range=sel.getRangeAt(0);
  const before=document.createRange();before.selectNodeContents(editor);before.setEnd(range.startContainer,range.startOffset);
@@ -1218,6 +1221,19 @@ function docsEditorKeydown(event){
 }
 function docsEditorInput(event){const editor=event.currentTarget,sel=window.getSelection();if(sel&&sel.rangeCount){const r=sel.getRangeAt(0),n=r.startContainer;if(n.nodeType===3&&n.textContent.slice(0,r.startOffset).trim()==="/")docsSlashMenu(true);else if(DOC_SLASH_OPEN)docsSlashMenu(false)}docsUpdate("body",editor.innerHTML)}
 function docsToggleChecklist(event){const target=event.target;if(!target||target.tagName!=="INPUT"||target.type!=="checkbox")return;const editor=target.closest(".doc-body");if(!editor)return;if(target.checked)target.setAttribute("checked","");else target.removeAttribute("checked");docsUpdate("body",editor.innerHTML)}
+function docsToggleOrderedList(){
+ const editor=document.querySelector(".doc-body[contenteditable=true]");if(!editor)return;
+ const sel=window.getSelection();editor.focus();
+ if(DOC_SAVED_RANGE&&editor.contains(DOC_SAVED_RANGE.commonAncestorContainer)){
+  sel.removeAllRanges();sel.addRange(DOC_SAVED_RANGE.cloneRange());
+ }
+ if(!sel||!sel.rangeCount||!editor.contains(sel.getRangeAt(0).commonAncestorContainer)){
+  toast("Toque no local do texto onde deseja começar a lista.");return;
+ }
+ document.execCommand("insertOrderedList",false,null);
+ DOC_SAVED_RANGE=sel.rangeCount?sel.getRangeAt(0).cloneRange():null;
+ docsRememberSelection();docsUpdate("body",editor.innerHTML);
+}
 function docsFormat(command){
   const editor=document.querySelector(".doc-body[contenteditable=true]");if(!editor)return;
   const sel=window.getSelection();editor.focus();
@@ -1252,7 +1268,7 @@ function documentsView(){
       '<div class="doc-section-label">Minhas pastas</div>'+(folderRows||'<div class="doc-empty doc-empty-short">Nenhuma pasta por aqui ainda.<br>Toque em “Nova pasta” para começar.</div>');
   }else if(note){
     content='<div class="app-backbar"><button class="app-back-button" onclick="backNav()"><span class="app-back-icon">‹</span> '+esc(folder.name)+'</button></div>'+
-      '<div class="doc-editor-ios"><input class="doc-title" value="'+esc(note.title||"")+'" placeholder="Título" oninput="docsUpdate(\'title\',this.value)"><div class="doc-format-toolbar"><button type="button" title="Título grande" onmousedown="event.preventDefault()" onclick="docsFormat(\'size1\')">H1</button><button type="button" title="Título médio" onmousedown="event.preventDefault()" onclick="docsFormat(\'size2\')">H2</button><button type="button" title="Título pequeno" onmousedown="event.preventDefault()" onclick="docsFormat(\'size3\')">H3</button><button type="button" title="Negrito" onmousedown="event.preventDefault()" onclick="docsFormat(\'bold\')">B</button><button type="button" class="italic" title="Itálico" onmousedown="event.preventDefault()" onclick="docsFormat(\'italic\')">I</button><span class="sub" style="margin-left:6px">Selecione o texto e escolha o tamanho</span></div><div class="doc-body" contenteditable="true" data-placeholder="Comece a escrever..." onmouseup="docsRememberSelection()" onkeyup="docsRememberSelection()" onclick="docsToggleChecklist(event)" onkeydown="docsEditorKeydown(event)" oninput="docsEditorInput(event)">'+docsBodyHtml(note.body||"")+'</div><div id="docSlashMenu" class="doc-slash-menu" style="display:none"><button type="button" onmousedown="event.preventDefault()" onclick="docsApplySlashCommand(\'checklist\')">☐ Lista de tarefas</button><button type="button" onclick="docsApplySlashCommand(\'bold\')"><strong>B</strong> Negrito</button><button type="button" onclick="docsApplySlashCommand(\'italic\')"><em>I</em> Itálico</button></div><div class="doc-editor-footer"><span class="sub">Salvo automaticamente</span><button class="lnk" onclick="docsDeleteNote(\''+note.id+'\')">Excluir nota</button></div></div>';
+      '<div class="doc-editor-ios"><input class="doc-title" value="'+esc(note.title||"")+'" placeholder="Título" oninput="docsUpdate(\'title\',this.value)"><div class="doc-format-toolbar"><button type="button" title="Título grande" onmousedown="event.preventDefault()" onclick="docsFormat(\'size1\')">H1</button><button type="button" title="Título médio" onmousedown="event.preventDefault()" onclick="docsFormat(\'size2\')">H2</button><button type="button" title="Título pequeno" onmousedown="event.preventDefault()" onclick="docsFormat(\'size3\')">H3</button><button type="button" title="Negrito" onmousedown="event.preventDefault()" onclick="docsFormat(\'bold\')">B</button><button type="button" class="italic" title="Itálico" onmousedown="event.preventDefault()" onclick="docsFormat(\'italic\')">I</button><button type="button" title="Lista numerada" onmousedown="event.preventDefault()" onclick="docsToggleOrderedList()">1.</button><span class="sub" style="margin-left:6px">Selecione o texto e escolha o tamanho</span></div><div class="doc-body" contenteditable="true" data-placeholder="Comece a escrever..." onmouseup="docsRememberSelection()" onkeyup="docsRememberSelection()" onclick="docsToggleChecklist(event)" onkeydown="docsEditorKeydown(event)" oninput="docsEditorInput(event)">'+docsBodyHtml(note.body||"")+'</div><div id="docSlashMenu" class="doc-slash-menu" style="display:none"><button type="button" onmousedown="event.preventDefault()" onclick="docsApplySlashCommand(\'checklist\')">☐ Lista de tarefas</button><button type="button" onclick="docsApplySlashCommand(\'bold\')"><strong>B</strong> Negrito</button><button type="button" onclick="docsApplySlashCommand(\'italic\')"><em>I</em> Itálico</button></div><div class="doc-editor-footer"><span class="sub">Salvo automaticamente</span><button class="lnk" onclick="docsDeleteNote(\''+note.id+'\')">Excluir nota</button></div></div>';
   }else{
     content='<div class="app-backbar"><button class="app-back-button" onclick="backNav()"><span class="app-back-icon">‹</span> Pastas</button></div>'+
       '<div class="doc-toolbar"><div><h1>'+esc(folder.name)+'</h1><div class="sub">Notas desta pasta</div></div><button class="btn" onclick="docsNewNote()">+ Nova nota</button></div>'+
