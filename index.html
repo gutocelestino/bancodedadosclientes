@@ -464,8 +464,15 @@ async function bootCloud(){
     cloudReady=true;await syncCloud();
   }
   cloudReady=true;
-  restoreAppPosition();
-  render();
+  try{
+    restoreAppPosition();
+    render();
+  }catch(renderError){
+    console.error("Falha ao restaurar a última tela. Abrindo o painel inicial:",renderError);
+    view="painel";form=null;FIN_FORM=null;FIN_MOV_FORM=null;FIN_DETAIL_KEY=null;
+    NAV_READY=false;NAV_HISTORY=[];NAV_INDEX=0;NAV_KEY="";
+    render();
+  }
   if(APP_RESTORE_SCROLL!==null){const y=APP_RESTORE_SCROLL;APP_RESTORE_SCROLL=null;setTimeout(()=>window.scrollTo(0,y),120)}
   lockUI();
 }
