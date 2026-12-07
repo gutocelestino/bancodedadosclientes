@@ -570,11 +570,12 @@ nav .brand .finance-money-logo svg *{stroke:#101714!important}
  gap:12px!important;margin:10px 0 12px!important;font-size:14px!important;
 }
 .finance-page .goal-saving-row{
- display:grid!important;grid-template-columns:minmax(0,1fr)!important;
- justify-content:start!important;align-items:start!important;gap:8px!important;
+ display:grid!important;grid-template-columns:minmax(0,260px) max-content!important;
+ justify-content:start!important;align-items:center!important;gap:8px 10px!important;
  width:min(100%,560px)!important;max-width:560px!important;
  margin:10px 0 14px!important;
 }
+.finance-page .goal-saving-label{grid-column:1/-1!important}
 .finance-page .goal-saving-label{
  display:block!important;width:100%!important;max-width:none!important;
  white-space:nowrap!important;overflow:visible!important;
@@ -585,8 +586,9 @@ nav .brand .finance-money-logo svg *{stroke:#101714!important}
  max-width:260px!important;min-width:0!important;margin:0!important;
 }
 .finance-page .goal-saving-row .btn{
- justify-self:start!important;width:auto!important;min-width:0!important;
+ justify-self:start!important;grid-column:2!important;grid-row:2!important;width:auto!important;min-width:0!important;
 }
+.finance-page .goal-saving-input{grid-column:1!important;grid-row:2!important}
 .finance-page .goal-saving-row .goal-saving-controls{
  display:flex!important;align-items:center!important;gap:10px!important;
  flex-wrap:wrap!important;width:100%!important;
@@ -597,7 +599,7 @@ nav .brand .finance-money-logo svg *{
 }
 @media(max-width:600px){
  .finance-page .goal-progress-meta{font-size:12px!important}
- .finance-page .goal-saving-row{width:100%!important;max-width:100%!important}
+ .finance-page .goal-saving-row{width:100%!important;max-width:100%!important;grid-template-columns:minmax(0,240px) max-content!important}
  .finance-page .goal-saving-label{font-size:13px!important}
  .finance-page .goal-saving-input{width:min(100%,240px)!important;max-width:240px!important}
 }
