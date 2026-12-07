@@ -658,6 +658,87 @@ nav .brand .finance-money-logo svg *{stroke:#07130f!important}
  .finance-page .goal-details-redesigned .goal-tasks-panel .row button{grid-column:1/-1;justify-self:start}
 }
 
+
+/* Hierarquia reforçada dos detalhes de cada objetivo */
+.finance-page .goal-details-redesigned{
+ display:flex!important;flex-direction:column!important;gap:18px!important;
+ padding:18px 0 4px!important;
+}
+.finance-page .goal-details-redesigned>.goal-summary-block{
+ display:block!important;background:linear-gradient(135deg,rgba(101,203,176,.12),var(--card))!important;
+ border:1px solid rgba(101,203,176,.28)!important;border-radius:16px!important;
+ padding:18px 20px!important;margin:0!important;
+}
+.finance-page .goal-details-redesigned>.goal-saving-panel,
+.finance-page .goal-details-redesigned>.goal-tasks-panel,
+.finance-page .goal-details-redesigned>.goal-images-panel{
+ display:block!important;background:var(--card)!important;
+ border:1px solid var(--bd)!important;border-radius:16px!important;
+ padding:18px 20px!important;margin:0!important;
+}
+.finance-page .goal-details-redesigned .goal-section-heading{
+ display:flex!important;align-items:center!important;gap:12px!important;
+ margin:0 0 16px!important;padding-bottom:12px!important;
+ border-bottom:1px solid var(--bd)!important;
+}
+.finance-page .goal-details-redesigned .goal-section-number{
+ width:32px!important;height:32px!important;flex:0 0 32px!important;
+ border-radius:10px!important;background:rgba(101,203,176,.16)!important;
+ color:var(--ok)!important;font-size:12px!important;
+}
+.finance-page .goal-details-redesigned .goal-section-heading h3{
+ font-size:16px!important;font-weight:750!important;line-height:1.25!important;
+}
+.finance-page .goal-details-redesigned .goal-section-heading p{
+ font-size:12px!important;line-height:1.45!important;margin-top:4px!important;
+}
+.finance-page .goal-details-redesigned .goal-saving-row{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ gap:9px!important;width:100%!important;max-width:100%!important;margin:0!important;
+}
+.finance-page .goal-details-redesigned .goal-saving-label{
+ display:block!important;font-size:13px!important;font-weight:650!important;
+ color:var(--sub)!important;white-space:nowrap!important;
+}
+.finance-page .goal-details-redesigned .goal-saving-controls{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ flex-wrap:wrap!important;width:100%!important;
+}
+.finance-page .goal-details-redesigned .goal-saving-input{
+ width:230px!important;max-width:100%!important;min-width:130px!important;
+ flex:0 1 230px!important;padding:12px 14px!important;
+}
+.finance-page .goal-details-redesigned .goal-saving-controls .btn{
+ min-height:44px!important;padding:11px 16px!important;
+}
+.finance-page .goal-details-redesigned .goal-task-row{
+ display:flex!important;align-items:center!important;gap:12px!important;
+ padding:11px 0!important;margin:0!important;
+ border-bottom:1px solid var(--bd)!important;
+}
+.finance-page .goal-details-redesigned .goal-task-row:last-child{border-bottom:0!important}
+.finance-page .goal-details-redesigned .goal-images-grid{gap:12px!important}
+.finance-page .goal-details-redesigned .goal-edit-actions{
+ margin:0!important;padding-top:0!important;
+}
+nav .brand .finance-money-logo{
+ background:linear-gradient(135deg,#65cbb0,#238c70)!important;
+ color:#07130f!important;
+}
+nav .brand .finance-money-logo svg,
+nav .brand .finance-money-logo svg *{
+ color:#07130f!important;stroke:#07130f!important;
+}
+@media(max-width:650px){
+ .finance-page .goal-details-redesigned{gap:12px!important}
+ .finance-page .goal-details-redesigned>.goal-summary-block,
+ .finance-page .goal-details-redesigned>.goal-saving-panel,
+ .finance-page .goal-details-redesigned>.goal-tasks-panel,
+ .finance-page .goal-details-redesigned>.goal-images-panel{padding:14px!important}
+ .finance-page .goal-details-redesigned .goal-saving-controls{align-items:stretch!important}
+ .finance-page .goal-details-redesigned .goal-saving-input{width:100%!important;flex:1 1 100%!important}
+}
+
 </style></head><body><main id="app"><div style="max-width:520px;margin:10vh auto;padding:24px;color:#e8efed"><h2>Carregando Carteira…</h2><p style="color:#9aaba7">Aguarde um instante.</p></div></main><script>
 (function(){
  function showBootError(message){
