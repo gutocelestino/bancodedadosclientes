@@ -324,29 +324,17 @@ body.finance-mode .stat.hot{background:linear-gradient(135deg,#80d7b7,#398d76);c
 
 .finance-page .goal-collapsed-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;border:0;border-radius:12px;background:transparent;color:var(--fg);text-align:left;cursor:pointer;font:inherit}.finance-page .goal-collapsed-trigger strong{font-size:27px;font-weight:800;line-height:1.15}.finance-page .goal-collapsed-trigger span{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--mut);color:var(--gold);font-size:22px}
 
-/* Valores principais em destaque no Planejamento */
-.plan-expense-info .plan-item-amount,.plan-expense>.plan-item-amount{display:block!important;font-size:25px!important;line-height:1.2!important;font-weight:800!important;color:var(--fg)!important;letter-spacing:-.45px;margin-top:5px}.plan-expense>strong.plan-item-amount{font-size:25px!important;line-height:1.2!important;font-weight:800!important;color:var(--fg)!important;align-self:center;white-space:nowrap}.plan-expense-info>span{font-size:13px!important;line-height:1.45!important;color:var(--sub)!important}
-@media(max-width:520px){.plan-expense-info .plan-item-amount,.plan-expense>.plan-item-amount{font-size:22px!important}.plan-expense-info>span{font-size:12px!important}}
 
-.plan-expense>.plan-item-amount{display:block!important;min-width:125px;text-align:right;font-size:27px!important;line-height:1.15!important;font-weight:850!important;color:var(--fg)!important;letter-spacing:-.6px;white-space:nowrap;margin:0!important}.plan-expense-info .plan-item-amount{display:none!important}@media(max-width:480px){.plan-expense>.plan-item-amount{min-width:0;font-size:23px!important}}
-
-/* Ajuste fino: valor alinhado ao lado do status de pagamento */
-.plan-expense{grid-template-columns:minmax(0,1fr) 145px 125px auto!important;column-gap:14px!important}
-.plan-expense>.plan-item-amount{font-size:14px!important;line-height:1.2!important;font-weight:650!important;min-width:0!important;text-align:right!important;letter-spacing:0!important;white-space:nowrap!important}
-.plan-paid{justify-self:start!important;font-size:12px!important}
-.plan-expense-actions{justify-self:end!important}
-@media(max-width:480px){
- .plan-expense{grid-template-columns:minmax(0,1fr) auto!important;column-gap:10px!important}
- .plan-expense-info{grid-column:1;grid-row:1/span 2}
- .plan-expense>.plan-item-amount{grid-column:2;grid-row:1;font-size:14px!important;justify-self:end}
- .plan-paid{grid-column:2;grid-row:2;justify-self:end!important}
- .plan-expense-actions{grid-column:1/-1;justify-self:end!important}
+/* Planejamento: valor compacto ao lado do status de pagamento */
+.plan-panel .plan-expense{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto auto;
+  gap:14px;
+  align-items:center;
 }
-
-/* Correção definitiva da tipografia dos valores do Planejamento */
-.finance-page .plan-panel .plan-expense>strong.plan-item-amount{
+.plan-panel .plan-expense>strong.plan-item-amount{
   display:block!important;
-  font-size:14px!important;
+  font-size:15px!important;
   line-height:1.25!important;
   font-weight:650!important;
   letter-spacing:0!important;
@@ -356,9 +344,15 @@ body.finance-mode .stat.hot{background:linear-gradient(135deg,#80d7b7,#398d76);c
   white-space:nowrap!important;
   color:var(--fg)!important;
 }
-.finance-page .plan-panel .plan-expense-info>strong.plan-item-amount{display:none!important}
+.plan-panel .plan-expense-info>strong.plan-item-amount{display:none!important}
+.plan-panel .plan-paid{justify-self:start;font-size:11px}
+.plan-panel .plan-expense-actions{justify-self:end}
 @media(max-width:480px){
-  .finance-page .plan-panel .plan-expense>strong.plan-item-amount{font-size:13px!important}
+  .plan-panel .plan-expense{grid-template-columns:minmax(0,1fr) auto;column-gap:10px}
+  .plan-panel .plan-expense-info{grid-column:1;grid-row:1/span 2}
+  .plan-panel .plan-expense>strong.plan-item-amount{grid-column:2;grid-row:1;font-size:14px!important;justify-self:end}
+  .plan-panel .plan-paid{grid-column:2;grid-row:2;justify-self:end}
+  .plan-panel .plan-expense-actions{grid-column:1/-1;justify-self:end}
 }
 </style></head><body><main id="app"><div style="max-width:520px;margin:10vh auto;padding:24px;color:#e8efed"><h2>Carregando Carteira…</h2><p style="color:#9aaba7">Aguarde um instante.</p></div></main><script>
 (function(){
