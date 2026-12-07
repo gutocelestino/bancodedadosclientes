@@ -1424,10 +1424,9 @@ function planToggleItemPaid(id){const d=planStore(),x=d.items.find(i=>i.id===id)
 function planInstallmentsForMonth(d,month){const [yy,mm]=month.split("-").map(Number);return d.installments.filter(x=>{const [sy,sm]=String(x.start||month).slice(0,7).split("-").map(Number),diff=(yy-sy)*12+(mm-sm);return diff>=0&&diff<Number(x.count||0)})}
 function planCalendarToggle(type,id,checked){
  const d=planStore(),month=PLAN_MONTH;
- const setPaid=x=>{if(!x)return;x.paidMonths=x.paidMonths||[];x.paidMonths=x.paidMonths.filter(m=>m!==month);if(checked)x.paidMonths.push(month)};
+ const setPaid=x=>{if(!x)return false;x.paidMonths=x.paidMonths||[];const was=x.paidMonths.includes(month);if(was===checked)return false;if(checked)x.paidMonths.push(month);else x.paidMonths=x.paidMonths.filter(m=>m!==month);return true};
  if(type==="item")setPaid(d.items.find(x=>x.id===id));
- else if(type==="installment"){const x=d.installments.find(x=>x.id===id);setPaid(x);if(x)x.paidCount=Math.max(0,Math.min(Number(x.count)||1,(Number(x.paidCount)||0)+(checked?1:-1)))}
- else if(type==="cardGroup"){const group=planInstallmentsForMonth(d,month).filter(x=>x.cardId===id);group.forEach(setPaid);group.forEach(x=>x.paidCount=Math.max(0,Math.min(Number(x.count)||1,(Number(x.paidCount)||0)+(checked?1:-1))))}
+ else {const group=type==="cardGroup"?planInstallmentsForMonth(d,month).filter(x=>x.cardId===id):[d.installments.find(x=>x.id===id)];group.forEach(x=>{if(setPaid(x))x.paidCount=Math.max(0,Math.min(Number(x.count)||1,(Number(x.paidCount)||0)+(checked?1:-1)))})}
  planSave(d);render();
 }
 function planCalendarMove(delta){const [y,m]=PLAN_MONTH.split("-").map(Number),n=new Date(y,m-1+delta,1);PLAN_MONTH=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0");render()}
