@@ -1410,7 +1410,7 @@ function planSaveExpense(){
  }else{
   const amount=Math.max(0,Number(document.getElementById("planAmount")?.value)||0),day=Math.max(1,Math.min(31,Number(document.getElementById("planDay")?.value)||1));
   if(!amount){alert("Informe um valor maior que zero.");return}
-  const i=d.items.findIndex(x=>x.id===id),data={id,name,type:PLAN_FORM_TYPE,day,area,amount};if(i>=0)d.items[i]=data;else d.items.push(data);
+  const i=d.items.findIndex(x=>x.id===id),old=i>=0?d.items[i]:null,data={...(old||{}),id,name,type:PLAN_FORM_TYPE,day,area,amount,paidMonths:old?.paidMonths||[]};if(i>=0)d.items[i]=data;else d.items.push(data);
  }
  planSave(d);PLAN_FORM_TYPE="";PLAN_EDIT_ID=null;render();
 }
