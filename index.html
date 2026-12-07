@@ -371,6 +371,127 @@ body.finance-mode .stat.hot{background:linear-gradient(135deg,#80d7b7,#398d76);c
  .finance-page .goal-collapsed-trigger strong{font-size:16px}
  .finance-page .goal-collapsed-trigger .goal-target-value,.finance-page .goal-collapsed-trigger .goal-target-date{font-size:12px;padding:6px 8px}
 }
+
+
+/* Objetivos: linha recolhida reorganizada para impedir sobreposição entre valor e prazo */
+.finance-page .goal-card-closed{
+  display:flex!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  min-height:88px!important;
+  padding:8px 12px!important;
+  overflow:hidden!important;
+}
+.finance-page .goal-card-closed .goal-drag-handle{
+  align-self:center!important;
+  flex:0 0 36px!important;
+  width:36px!important;
+  margin:0!important;
+}
+.finance-page .goal-card-closed .goal-collapsed-trigger{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  width:auto!important;
+  min-height:72px!important;
+  padding:12px 14px!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto auto auto!important;
+  grid-template-areas:"name value date arrow"!important;
+  align-items:center!important;
+  justify-content:initial!important;
+  column-gap:clamp(10px,2vw,24px)!important;
+  row-gap:6px!important;
+  overflow:hidden!important;
+}
+.finance-page .goal-card-closed .goal-collapsed-trigger>strong{
+  grid-area:name!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:normal!important;
+  font-size:clamp(17px,1.5vw,22px)!important;
+  line-height:1.25!important;
+}
+.finance-page .goal-card-closed .goal-collapsed-trigger>.goal-target-value{
+  grid-area:value!important;
+  width:auto!important;
+  height:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  white-space:nowrap!important;
+  padding:9px 12px!important;
+  font-size:clamp(13px,1.15vw,16px)!important;
+  line-height:1.2!important;
+}
+.finance-page .goal-card-closed .goal-collapsed-trigger>.goal-target-date{
+  grid-area:date!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:none!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:9px 11px!important;
+  border-radius:9px!important;
+  background:var(--mut)!important;
+  color:var(--sub)!important;
+  font-size:clamp(12px,1.05vw,15px)!important;
+  line-height:1.2!important;
+  font-weight:600!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+.finance-page .goal-card-closed .goal-collapsed-trigger>.goal-chevron{
+  grid-area:arrow!important;
+  align-self:center!important;
+}
+@media(max-width:760px){
+  .finance-page .goal-card-closed{
+    min-height:96px!important;
+    gap:4px!important;
+    padding:7px!important;
+  }
+  .finance-page .goal-card-closed .goal-drag-handle{
+    flex-basis:28px!important;
+    width:28px!important;
+    font-size:20px!important;
+  }
+  .finance-page .goal-card-closed .goal-collapsed-trigger{
+    grid-template-columns:minmax(0,1fr) auto auto!important;
+    grid-template-areas:
+      "name name arrow"
+      "value date arrow"!important;
+    column-gap:8px!important;
+    row-gap:8px!important;
+    padding:10px!important;
+  }
+  .finance-page .goal-card-closed .goal-collapsed-trigger>strong{
+    font-size:17px!important;
+  }
+  .finance-page .goal-card-closed .goal-collapsed-trigger>.goal-target-value,
+  .finance-page .goal-card-closed .goal-collapsed-trigger>.goal-target-date{
+    justify-self:start!important;
+    padding:7px 9px!important;
+    font-size:12px!important;
+  }
+}
+@media(max-width:390px){
+  .finance-page .goal-card-closed .goal-collapsed-trigger{
+    grid-template-columns:minmax(0,1fr) auto!important;
+    grid-template-areas:
+      "name arrow"
+      "value date"!important;
+    column-gap:6px!important;
+  }
+  .finance-page .goal-card-closed .goal-collapsed-trigger>.goal-target-date{
+    white-space:normal!important;
+    text-align:center!important;
+  }
+}
+
 </style></head><body><main id="app"><div style="max-width:520px;margin:10vh auto;padding:24px;color:#e8efed"><h2>Carregando Carteira…</h2><p style="color:#9aaba7">Aguarde um instante.</p></div></main><script>
 (function(){
  function showBootError(message){
