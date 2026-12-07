@@ -563,6 +563,45 @@ nav .brand .finance-money-logo svg{display:block;width:27px;height:27px;max-widt
 nav .brand .finance-money-logo{background:linear-gradient(135deg,#65cbb0,#238c70)!important;color:#101714!important}
 nav .brand .finance-money-logo svg{color:#101714!important}
 nav .brand .finance-money-logo svg *{stroke:#101714!important}
+
+/* Ajuste fino do campo de valor acumulado no objetivo */
+.finance-page .goal-progress-meta{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;margin:10px 0 12px!important;font-size:14px!important;
+}
+.finance-page .goal-saving-row{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ justify-content:start!important;align-items:start!important;gap:8px!important;
+ width:min(100%,560px)!important;max-width:560px!important;
+ margin:10px 0 14px!important;
+}
+.finance-page .goal-saving-label{
+ display:block!important;width:100%!important;max-width:none!important;
+ white-space:nowrap!important;overflow:visible!important;
+ font-size:14px!important;line-height:1.3!important;font-weight:600!important;
+}
+.finance-page .goal-saving-input{
+ display:block!important;flex:none!important;width:min(100%,260px)!important;
+ max-width:260px!important;min-width:0!important;margin:0!important;
+}
+.finance-page .goal-saving-row .btn{
+ justify-self:start!important;width:auto!important;min-width:0!important;
+}
+.finance-page .goal-saving-row .goal-saving-controls{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ flex-wrap:wrap!important;width:100%!important;
+}
+nav .brand .finance-money-logo svg,
+nav .brand .finance-money-logo svg *{
+ stroke:#07130f!important;color:#07130f!important;
+}
+@media(max-width:600px){
+ .finance-page .goal-progress-meta{font-size:12px!important}
+ .finance-page .goal-saving-row{width:100%!important;max-width:100%!important}
+ .finance-page .goal-saving-label{font-size:13px!important}
+ .finance-page .goal-saving-input{width:min(100%,240px)!important;max-width:240px!important}
+}
+
 </style></head><body><main id="app"><div style="max-width:520px;margin:10vh auto;padding:24px;color:#e8efed"><h2>Carregando Carteira…</h2><p style="color:#9aaba7">Aguarde um instante.</p></div></main><script>
 (function(){
  function showBootError(message){
