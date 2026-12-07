@@ -323,7 +323,17 @@ body.finance-mode .stat.hot{background:linear-gradient(135deg,#80d7b7,#398d76);c
 @media(max-width:520px){.finance-page .goal-title-row{grid-template-columns:minmax(0,1fr) auto!important}.finance-page .goal-title-row .goal-priority{grid-column:2;grid-row:1}.finance-page .goal-complete-btn{grid-column:1;grid-row:2;justify-self:start}.finance-page .goal-collapse-btn{grid-column:2;grid-row:2;justify-self:end}}
 
 .finance-page .goal-collapsed-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;border:0;border-radius:12px;background:transparent;color:var(--fg);text-align:left;cursor:pointer;font:inherit}.finance-page .goal-collapsed-trigger strong{font-size:27px;font-weight:800;line-height:1.15}.finance-page .goal-collapsed-trigger span{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--mut);color:var(--gold);font-size:22px}
-</style></head><body><main id="app"></main>
+</style></head><body><main id="app"><div style="max-width:520px;margin:10vh auto;padding:24px;color:#e8efed"><h2>Carregando Carteira…</h2><p style="color:#9aaba7">Aguarde um instante.</p></div></main><script>
+(function(){
+ function showBootError(message){
+  var root=document.getElementById("app");
+  if(!root)return;
+  root.innerHTML='<div style="max-width:560px;margin:8vh auto;padding:24px;color:#e8efed;background:#182824;border:1px solid #38534b;border-radius:16px"><h2 style="margin-top:0">A Carteira encontrou um erro ao iniciar</h2><p style="color:#b7c7c2">Atualize a página. Se continuar, envie esta mensagem para o suporte:</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#ffd5a6">'+String(message||"Erro desconhecido").replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+'</pre><button onclick="location.reload()" style="padding:12px 18px;border:0;border-radius:9px;background:#65cbb0;color:#10231f;font-weight:700">Recarregar Carteira</button></div>';
+ }
+ window.addEventListener("error",function(e){showBootError((e.message||"Erro JavaScript")+(e.filename?" em "+e.filename:"")+(e.lineno?":"+e.lineno:""))});
+ window.addEventListener("unhandledrejection",function(e){showBootError(e.reason&&e.reason.message?e.reason.message:e.reason)});
+})();
+</script>
 <nav id="nav"></nav><div id="lock"></div><div id="dlg"></div><div id="toast"></div><div id="appRefresh" class="app-refresh" aria-live="polite" aria-hidden="true"><span class="app-refresh-mark">↓</span><span class="app-refresh-label">Puxe para atualizar</span></div><div id="photoCrop" class="photo-crop-overlay" aria-hidden="true"></div><div id="photoViewer" class="photo-viewer-overlay" aria-hidden="true" onclick="closeClientPhoto(event)"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;document.write('<scr'+'ipt src=&quot;https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js&quot;><\\/scr'+'ipt>')"></script>
 <script>
