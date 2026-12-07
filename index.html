@@ -1367,7 +1367,7 @@ function notificationCard(n){
  return '<div class="notify-card"><div class="notify-icon">'+sv(n.icon||IC.clientes||"")+'</div><div class="notify-content"><strong>'+esc(n.title)+'</strong><div class="notify-meta">'+label+' · '+esc(n.detail)+'</div><div style="margin-top:7px">'+esc(n.message)+'</div><div class="notify-action"><button class="btn alt" onclick="open_(\''+n.client.id+'\')">Abrir cliente</button></div></div></div>';
 }
 
-const PLAN_KEY="financeiro_planejamento_v1";let PLAN_MONTH=new Date().toISOString().slice(0,7),PLAN_FORM_TYPE="";
+const PLAN_KEY="financeiro_planejamento_v1";let PLAN_MONTH=new Date().toISOString().slice(0,7),PLAN_FORM_TYPE="",PLAN_EDIT_ID=null;
 function planStore(){
  try{
   const d=JSON.parse(localStorage.getItem(PLAN_KEY)||"{}");
@@ -1395,7 +1395,8 @@ function planStore(){
 function planSave(d){localStorage.setItem(PLAN_KEY,JSON.stringify(d))}
 function planMoney(n){return new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(n)||0)}
 function planMoveMonth(delta){const [y,m]=PLAN_MONTH.split("-").map(Number),n=new Date(y,m-1+delta,1);PLAN_MONTH=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0");render()}
-function planOpenForm(type){PLAN_FORM_TYPE=type;render()}
+function planOpenForm(type){PLAN_FORM_TYPE=type;PLAN_EDIT_ID=null;render()}
+function planEdit(type,id){const d=planStore(),x=type==="card"?d.cards.find(v=>v.id===id):type==="installment"?d.installments.find(v=>v.id===id):d.items.find(v=>v.id===id);if(!x)return;PLAN_FORM_TYPE=type;PLAN_EDIT_ID=id;render();document.getElementById("planName").value=x.name||"";if(type==="card"){document.getElementById("planLimit").value=x.limit||0;document.getElementById("planClosing").value=x.closingDay||1;document.getElementById("planDue").value=x.dueDay||1}else{document.getElementById("planAmount").value=x.amount||0;document.getElementById("planDay").value=x.day||1;if(type==="installment"){document.getElementById("planCount").value=x.count||1;document.getElementById("planStart").value=x.start||PLAN_MONTH;document.getElementById("planCard").value=x.cardId||""}else document.getElementById("planArea").value=x.area||"pessoal"}document.getElementById("planName").focus()}
 function planSaveExpense(){
  const d=planStore(),name=(document.getElementById("planName")?.value||"").trim(),area=document.getElementById("planArea")?.value||"pessoal",id="pl"+Date.now();
  if(!name){alert("Informe o nome.");return}
