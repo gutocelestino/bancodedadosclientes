@@ -1392,7 +1392,7 @@ function finObjLoad(){
  try{
   const raw=JSON.parse(localStorage.getItem(FIN_OBJ_KEY)||"[]");
   if(!Array.isArray(raw))return [];
-  return raw.map((a,i)=>({id:String(a.id||"area"+i),name:String(a.name||"Área sem nome"),goals:(Array.isArray(a.goals)?a.goals:[]).map((g,j)=>({id:String(g.id||"obj"+i+"_"+j),name:String(g.name||"Objetivo sem nome"),description:String(g.description||""),target:Math.max(0,Number(g.target)||0),saved:Math.max(0,Number(g.saved)||0),date:String(g.date||""),priority:["Baixa","Média","Alta"].includes(g.priority)?g.priority:"Média",tasks:Array.isArray(g.tasks)?g.tasks:[],needs:[],done:!!g.done,images:Array.isArray(g.images)?g.images:[]}))}));
+  return raw.map((a,i)=>({id:String(a.id||"area"+i),name:String(a.name||"Área sem nome"),goals:(Array.isArray(a.goals)?a.goals:[]).map((g,j)=>({id:String(g.id||"obj"+i+"_"+j),name:String(g.name||"Objetivo sem nome"),description:String(g.description||""),target:Math.max(0,Number(g.target)||0),saved:Math.max(0,Number(g.saved)||0),date:String(g.date||""),priority:["Baixa","Média","Alta"].includes(g.priority)?g.priority:"Média",tasks:Array.isArray(g.tasks)?g.tasks:[],needs:[],done:!!g.done,images:Array.isArray(g.images)?g.images:[],collapsed:g.collapsed!==false}))}));
  }catch(e){console.error("Erro ao ler objetivos",e);return []}
 }
 function finObjSave(data){
