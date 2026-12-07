@@ -1415,9 +1415,9 @@ function planSaveExpense(){
  planSave(d);PLAN_FORM_TYPE="";PLAN_EDIT_ID=null;render();
 }
 function planSaveVariable(id,value){const d=planStore(),x=d.items.find(i=>i.id===id);if(!x)return;x.amount=Math.max(0,Number(value)||0);planSave(d);render()}
-function planDeleteExpense(id){if(!confirm("Excluir esta despesa do planejamento?"))return;const d=planStore();d.items=d.items.filter(x=>x.id!==id);planSave(d);render()}
-function planDeleteCard(id){if(!confirm("Excluir este cartão? As compras parceladas vinculadas ficarão sem cartão."))return;const d=planStore();d.cards=d.cards.filter(x=>x.id!==id);d.installments.forEach(x=>{if(x.cardId===id)x.cardId=""});planSave(d);render()}
-function planDeleteInstallment(id){if(!confirm("Excluir esta compra parcelada?"))return;const d=planStore();d.installments=d.installments.filter(x=>x.id!==id);planSave(d);render()}
+function planDeleteExpense(id){askC("Excluir esta despesa do planejamento?",()=>{const d=planStore();d.items=d.items.filter(x=>x.id!==id);planSave(d);render()})}
+function planDeleteCard(id){askC("Excluir este cartão? As compras parceladas vinculadas ficarão sem cartão.",()=>{const d=planStore();d.cards=d.cards.filter(x=>x.id!==id);d.installments.forEach(x=>{if(x.cardId===id)x.cardId=""});planSave(d);render()})}
+function planDeleteInstallment(id){askC("Excluir esta compra parcelada?",()=>{const d=planStore();d.installments=d.installments.filter(x=>x.id!==id);planSave(d);render()})}
 function planTogglePaid(id){const d=planStore(),x=d.installments.find(i=>i.id===id);if(!x)return;x.paidMonths=x.paidMonths||[];if(x.paidMonths.includes(PLAN_MONTH)){x.paidMonths=x.paidMonths.filter(m=>m!==PLAN_MONTH);x.paidCount=Math.max(0,(Number(x.paidCount)||0)-1)}else{x.paidMonths.push(PLAN_MONTH);x.paidCount=Math.min(Number(x.count)||1,(Number(x.paidCount)||0)+1)}planSave(d);render()}
 function planInstallmentsForMonth(d,month){const [yy,mm]=month.split("-").map(Number);return d.installments.filter(x=>{const [sy,sm]=String(x.start||month).slice(0,7).split("-").map(Number),diff=(yy-sy)*12+(mm-sm);return diff>=0&&diff<Number(x.count||0)})}
 function planningView(){
