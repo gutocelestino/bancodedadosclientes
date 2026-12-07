@@ -1452,18 +1452,18 @@ const DOC_KEY="financeiro_documentos_v1";
 function docsStore(){try{const d=JSON.parse(localStorage.getItem(DOC_KEY)||"{}");return{folders:Array.isArray(d.folders)?d.folders:[{id:"geral",name:"Geral"}],notes:Array.isArray(d.notes)?d.notes:[]}}catch(e){return{folders:[{id:"geral",name:"Geral"}],notes:[]}}}
 function docsSave(d){localStorage.setItem(DOC_KEY,JSON.stringify(d))}
 function docsNewFolder(){const name=(document.getElementById("docNewFolder")?.value||"").trim();if(!name)return;const d=docsStore();if(d.folders.some(x=>x.name.toLowerCase()===name.toLowerCase()))return;d.folders.push({id:"f"+Date.now(),name});docsSave(d);document.getElementById("docNewFolder").value="";render()}
-function docsNewNote(){const d=docsStore(),id="n"+Date.now();d.notes.unshift({id,title:"Nova anotação",content:"",folderId:DOC_FOLDER_FILTER==="all"?"geral":DOC_FOLDER_FILTER,updatedAt:new Date().toISOString()});docsSave(d);DOC_ACTIVE_ID=id;render()}
-function docsSelectFolder(id){DOC_FOLDER_FILTER=id;DOC_ACTIVE_ID=null;render()}
-function docsSelectNote(id){DOC_ACTIVE_ID=id;render()}
+function docsNewNote(){view="financeDocuments";const d=docsStore(),id="n"+Date.now(),folderId=DOC_FOLDER_FILTER==="all"?"geral":DOC_FOLDER_FILTER;if(!d.folders.some(f=>f.id===folderId)){d.folders.unshift({id:"geral",name:"Geral"})}d.notes.unshift({id,title:"Nova anotação",content:"",folderId,updatedAt:new Date().toISOString()});docsSave(d);DOC_FOLDER_FILTER=folderId;DOC_ACTIVE_ID=id;render()}
+function docsSelectFolder(id){view="financeDocuments";DOC_FOLDER_FILTER=id;DOC_ACTIVE_ID=null;render()}
+function docsSelectNote(id){view="financeDocuments";DOC_ACTIVE_ID=id;render()}
 function docsUpdate(field,value){const d=docsStore(),x=d.notes.find(n=>n.id===DOC_ACTIVE_ID);if(!x)return;x[field]=value;x.updatedAt=new Date().toISOString();docsSave(d);const status=document.getElementById("docSaveStatus");if(status)status.textContent="Salvo automaticamente"}
-function docsDeleteNote(){const d=docsStore();d.notes=d.notes.filter(n=>n.id!==DOC_ACTIVE_ID);docsSave(d);DOC_ACTIVE_ID=null;render()}
-function docsDeleteFolder(id){if(id==="geral")return;const d=docsStore();d.notes.forEach(n=>{if(n.folderId===id)n.folderId="geral"});d.folders=d.folders.filter(f=>f.id!==id);DOC_FOLDER_FILTER="all";DOC_ACTIVE_ID=null;docsSave(d);render()}
-function docsMoveNote(id,targetId){const d=docsStore(),n=d.notes.find(x=>x.id===id);if(!n)return;n.folderId=targetId||"geral";d.notes=d.notes.filter(x=>x.id!==id);d.notes.unshift(n);docsSave(d);render()}
+function docsDeleteNote(){view="financeDocuments";const d=docsStore();d.notes=d.notes.filter(n=>n.id!==DOC_ACTIVE_ID);docsSave(d);DOC_ACTIVE_ID=null;render()}
+function docsDeleteFolder(id){view="financeDocuments";if(id==="geral")return;const d=docsStore();d.notes.forEach(n=>{if(n.folderId===id)n.folderId="geral"});d.folders=d.folders.filter(f=>f.id!==id);DOC_FOLDER_FILTER="all";DOC_ACTIVE_ID=null;docsSave(d);render()}
+function docsMoveNote(id,targetId){view="financeDocuments";const d=docsStore(),n=d.notes.find(x=>x.id===id);if(!n)return;n.folderId=targetId||"geral";d.notes=d.notes.filter(x=>x.id!==id);d.notes.unshift(n);docsSave(d);render()}
 function docsDragStart(ev,id){ev.dataTransfer.setData("text/plain",id);ev.dataTransfer.effectAllowed="move"}
 function docsDrop(ev,folderId){ev.preventDefault();const id=ev.dataTransfer.getData("text/plain");if(id)docsMoveNote(id,folderId)}
-function docsDropNote(ev,targetId){ev.preventDefault();const dragged=ev.dataTransfer.getData("text/plain");if(!dragged||dragged===targetId)return;const d=docsStore(),from=d.notes.findIndex(x=>x.id===dragged),to=d.notes.findIndex(x=>x.id===targetId);if(from<0||to<0)return;const [item]=d.notes.splice(from,1);const target=d.notes.findIndex(x=>x.id===targetId);d.notes.splice(target,0,item);docsSave(d);render()}
-function docsBack(){if(DOC_ACTIVE_ID){DOC_ACTIVE_ID=null}else{DOC_FOLDER_FILTER="all"}render()}
-function docsRenameFolder(id){const d=docsStore(),f=d.folders.find(x=>x.id===id);if(!f)return;const name=prompt("Novo nome da pasta:",f.name);if(name&&name.trim()){f.name=name.trim();docsSave(d);render()}}
+function docsDropNote(ev,targetId){ev.preventDefault();const dragged=ev.dataTransfer.getData("text/plain");if(!dragged||dragged===targetId)return;const d=docsStore(),from=d.notes.findIndex(x=>x.id===dragged),to=d.notes.findIndex(x=>x.id===targetId);if(from<0||to<0)return;const [item]=d.notes.splice(from,1);const target=d.notes.findIndex(x=>x.id===targetId);d.notes.splice(target,0,item);docsSave(d);view="financeDocuments";render()}
+function docsBack(){view="financeDocuments";if(DOC_ACTIVE_ID){DOC_ACTIVE_ID=null}else{DOC_FOLDER_FILTER="all"}render()}
+function docsRenameFolder(id){view="financeDocuments";const d=docsStore(),f=d.folders.find(x=>x.id===id);if(!f)return;const name=prompt("Novo nome da pasta:",f.name);if(name&&name.trim()){f.name=name.trim();docsSave(d);render()}}
 function docsView(){
  const d=docsStore();if(!d.folders.length)d.folders=[{id:"geral",name:"Geral"}];
  const folder=d.folders.find(f=>f.id===DOC_FOLDER_FILTER)||null;
