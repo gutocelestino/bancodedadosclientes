@@ -1366,7 +1366,7 @@ function notificationCard(n){
  const label=n.type==="atraso"?"Cliente em atraso":n.type==="conversa"?"Conversa sem resposta":"Feedback pendente";
  return '<div class="notify-card"><div class="notify-icon">'+sv(n.icon||IC.clientes||"")+'</div><div class="notify-content"><strong>'+esc(n.title)+'</strong><div class="notify-meta">'+label+' · '+esc(n.detail)+'</div><div style="margin-top:7px">'+esc(n.message)+'</div><div class="notify-action"><button class="btn alt" onclick="open_(\''+n.client.id+'\')">Abrir cliente</button></div></div></div>';
 }
-const GROSS_KEY="financeiro_independente_entradas_brutas_v1";let GROSS_MONTH=new Date().toISOString().slice(0,7),GROSS_FORM=false;
+const GROSS_KEY="carteira_gross_entries_v1";let GROSS_MONTH=new Date().toISOString().slice(0,7),GROSS_FORM=false;
 function grossStore(){try{const x=JSON.parse(localStorage.getItem(GROSS_KEY)||"{}");return Array.isArray(x.entries)?x:{entries:[]}}catch(e){return{entries:[]}}}
 function grossSave(data){localStorage.setItem(GROSS_KEY,JSON.stringify(data))}
 function grossMoney(n){return new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(n)||0)}
