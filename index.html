@@ -329,6 +329,19 @@ body.finance-mode .stat.hot{background:linear-gradient(135deg,#80d7b7,#398d76);c
 @media(max-width:520px){.plan-expense-info .plan-item-amount,.plan-expense>.plan-item-amount{font-size:22px!important}.plan-expense-info>span{font-size:12px!important}}
 
 .plan-expense>.plan-item-amount{display:block!important;min-width:125px;text-align:right;font-size:27px!important;line-height:1.15!important;font-weight:850!important;color:var(--fg)!important;letter-spacing:-.6px;white-space:nowrap;margin:0!important}.plan-expense-info .plan-item-amount{display:none!important}@media(max-width:480px){.plan-expense>.plan-item-amount{min-width:0;font-size:23px!important}}
+
+/* Ajuste fino: valor alinhado ao lado do status de pagamento */
+.plan-expense{grid-template-columns:minmax(0,1fr) 145px 125px auto!important;column-gap:14px!important}
+.plan-expense>.plan-item-amount{font-size:20px!important;line-height:1.2!important;font-weight:750!important;min-width:0!important;text-align:right!important;letter-spacing:-.25px!important;white-space:nowrap!important}
+.plan-paid{justify-self:start!important;font-size:12px!important}
+.plan-expense-actions{justify-self:end!important}
+@media(max-width:480px){
+ .plan-expense{grid-template-columns:minmax(0,1fr) auto!important;column-gap:10px!important}
+ .plan-expense-info{grid-column:1;grid-row:1/span 2}
+ .plan-expense>.plan-item-amount{grid-column:2;grid-row:1;font-size:18px!important;justify-self:end}
+ .plan-paid{grid-column:2;grid-row:2;justify-self:end!important}
+ .plan-expense-actions{grid-column:1/-1;justify-self:end!important}
+}
 </style></head><body><main id="app"><div style="max-width:520px;margin:10vh auto;padding:24px;color:#e8efed"><h2>Carregando Carteira…</h2><p style="color:#9aaba7">Aguarde um instante.</p></div></main><script>
 (function(){
  function showBootError(message){
