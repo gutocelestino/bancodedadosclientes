@@ -1398,21 +1398,21 @@ function planMoveMonth(delta){const [y,m]=PLAN_MONTH.split("-").map(Number),n=ne
 function planOpenForm(type){PLAN_FORM_TYPE=type;PLAN_EDIT_ID=null;render()}
 function planEdit(type,id){const d=planStore(),x=type==="card"?d.cards.find(v=>v.id===id):type==="installment"?d.installments.find(v=>v.id===id):d.items.find(v=>v.id===id);if(!x)return;PLAN_FORM_TYPE=type;PLAN_EDIT_ID=id;render();document.getElementById("planName").value=x.name||"";if(type==="card"){document.getElementById("planLimit").value=x.limit||0;document.getElementById("planClosing").value=x.closingDay||1;document.getElementById("planDue").value=x.dueDay||1}else{document.getElementById("planAmount").value=x.amount||0;document.getElementById("planDay").value=x.day||1;if(type==="installment"){document.getElementById("planCount").value=x.count||1;document.getElementById("planStart").value=x.start||PLAN_MONTH;document.getElementById("planCard").value=x.cardId||""}else document.getElementById("planArea").value=x.area||"pessoal"}document.getElementById("planName").focus()}
 function planSaveExpense(){
- const d=planStore(),name=(document.getElementById("planName")?.value||"").trim(),area=document.getElementById("planArea")?.value||"pessoal",id="pl"+Date.now();
+ const d=planStore(),name=(document.getElementById("planName")?.value||"").trim(),area=document.getElementById("planArea")?.value||"pessoal",id=PLAN_EDIT_ID||"pl"+Date.now();
  if(!name){alert("Informe o nome.");return}
  if(PLAN_FORM_TYPE==="card"){
-  const limit=Number(document.getElementById("planLimit")?.value)||0,closingDay=Math.max(1,Math.min(31,Number(document.getElementById("planClosing")?.value)||1)),dueDay=Math.max(1,Math.min(31,Number(document.getElementById("planDue")?.value)||1));
-  d.cards.push({id,name,limit,closingDay,dueDay,area}); 
+  const limit=Number(document.getElementById("planLimit")?.value)||0,closingDay=Math.max(1,Math.min(31,Number(document.getElementById("planClosing")?.value)||1)),dueDay=Math.max(1,Math.min(31,Number(document.getElementById("planDue")?.value)||1)),data={id,name,limit,closingDay,dueDay,area};
+  const i=d.cards.findIndex(x=>x.id===id);if(i>=0)d.cards[i]=data;else d.cards.push(data);
  }else if(PLAN_FORM_TYPE==="installment"){
-  const amount=Number(document.getElementById("planAmount")?.value)||0,count=Math.max(1,Number(document.getElementById("planCount")?.value)||1),day=Math.max(1,Math.min(31,Number(document.getElementById("planDay")?.value)||1)),cardId=document.getElementById("planCard")?.value||"",start=document.getElementById("planStart")?.value||PLAN_MONTH;
+  const amount=Number(document.getElementById("planAmount")?.value)||0,count=Math.max(1,Number(document.getElementById("planCount")?.value)||1),day=Math.max(1,Math.min(31,Number(document.getElementById("planDay")?.value)||1)),cardId=document.getElementById("planCard")?.value||"",startMonth=document.getElementById("planStart")?.value||PLAN_MONTH;
   if(amount<=0){alert("Informe o valor de cada parcela.");return}
-  d.installments.push({id,name,amount,count,paidCount:0,cardId,day,start,paidMonths:[]});
+  const i=d.installments.findIndex(x=>x.id===id),old=i>=0?d.installments[i]:null,data={...(old||{}),id,name,amount,count,cardId,day,start:startMonth,paidCount:old?.paidCount||0,paidMonths:old?.paidMonths||[]};if(i>=0)d.installments[i]=data;else d.installments.push(data);
  }else{
   const amount=Math.max(0,Number(document.getElementById("planAmount")?.value)||0),day=Math.max(1,Math.min(31,Number(document.getElementById("planDay")?.value)||1));
   if(!amount){alert("Informe um valor maior que zero.");return}
-  d.items.push({id,name,type:PLAN_FORM_TYPE,day,area,amount});
+  const i=d.items.findIndex(x=>x.id===id),data={id,name,type:PLAN_FORM_TYPE,day,area,amount};if(i>=0)d.items[i]=data;else d.items.push(data);
  }
- planSave(d);PLAN_FORM_TYPE="";render();
+ planSave(d);PLAN_FORM_TYPE="";PLAN_EDIT_ID=null;render();
 }
 function planSaveVariable(id,value){const d=planStore(),x=d.items.find(i=>i.id===id);if(!x)return;x.amount=Math.max(0,Number(value)||0);planSave(d);render()}
 function planDeleteExpense(id){if(!confirm("Excluir esta despesa do planejamento?"))return;const d=planStore();d.items=d.items.filter(x=>x.id!==id);planSave(d);render()}
