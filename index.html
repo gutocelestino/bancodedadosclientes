@@ -885,12 +885,13 @@ function navRouteKey(){
   if(view==="registrar")return "registrar|"+(RS||"novo");
   if(view==="financeiro")return "financeiro|"+(FIN_TAB||"resumo")+"|"+(FIN_DETAIL_KEY||"");
   if(view==="documentos")return "documentos|"+(DOC_FOLDER_ID||"pastas")+"|"+(DOC_NOTE_ID||"");
+  if(view==="financeDocuments")return "financeDocuments|"+(DOC_FOLDER_FILTER||"all")+"|"+(DOC_ACTIVE_ID||"");
   return view;
 }
 function captureNavState(){
   return {view,cur,tab,F:navCopy(F),form:navCopy(form),FSEC,OF:navCopy(OF),UF:navCopy(UF),
     UNQ_Q,NORETURN_Q,FOPEN,clientSortUrgentFirst,RS,RNEW,CLIENT_REG_OPEN,REG_FASE,REG_TIPO,
-    RTXT:navCopy(RTXT),RSV:navCopy(RSV),RD,FIN_TAB,FIN_YEAR,FIN_MONTH,FIN_FORM:navCopy(FIN_FORM),FIN_MOV_FORM:navCopy(FIN_MOV_FORM),FIN_DETAIL_KEY,FIN_SERVICE_FILTER,FIN_SERVICE_GROUP,FIN_SERVICE_DETAIL_PERIOD,DOC_FOLDER_ID,DOC_NOTE_ID,scrollY:window.scrollY||0};
+    RTXT:navCopy(RTXT),RSV:navCopy(RSV),RD,FIN_TAB,FIN_YEAR,FIN_MONTH,FIN_FORM:navCopy(FIN_FORM),FIN_MOV_FORM:navCopy(FIN_MOV_FORM),FIN_DETAIL_KEY,FIN_SERVICE_FILTER,FIN_SERVICE_GROUP,FIN_SERVICE_DETAIL_PERIOD,DOC_FOLDER_ID,DOC_NOTE_ID,DOC_FOLDER_FILTER,DOC_ACTIVE_ID,scrollY:window.scrollY||0};
 }
 function restoreNavState(state){
   view=state.view;cur=state.cur;tab=state.tab;F=navCopy(state.F)||F;
@@ -899,7 +900,7 @@ function restoreNavState(state){
   if(typeof state.clientSortUrgentFirst==="boolean")clientSortUrgentFirst=state.clientSortUrgentFirst;
   RS=state.RS??null;RNEW=!!state.RNEW;CLIENT_REG_OPEN=!!state.CLIENT_REG_OPEN;REG_FASE=state.REG_FASE||"fixo";REG_TIPO=state.REG_TIPO||"avulso";
   RTXT=navCopy(state.RTXT)||{name:"",phone:""};RSV=navCopy(state.RSV)||[];RD=state.RD||RD;
-  FIN_TAB=state.FIN_TAB||"resumo";FIN_YEAR=Number(state.FIN_YEAR)||new Date().getFullYear();FIN_MONTH=state.FIN_MONTH||"all";FIN_FORM=navCopy(state.FIN_FORM);FIN_MOV_FORM=navCopy(state.FIN_MOV_FORM);FIN_DETAIL_KEY=state.FIN_DETAIL_KEY||null;FIN_SERVICE_FILTER=state.FIN_SERVICE_FILTER||"all";FIN_SERVICE_GROUP=state.FIN_SERVICE_GROUP||"servicos";FIN_SERVICE_DETAIL_PERIOD=state.FIN_SERVICE_DETAIL_PERIOD||null;DOC_FOLDER_ID=state.DOC_FOLDER_ID||null;DOC_NOTE_ID=state.DOC_NOTE_ID||null;
+  FIN_TAB=state.FIN_TAB||"resumo";FIN_YEAR=Number(state.FIN_YEAR)||new Date().getFullYear();FIN_MONTH=state.FIN_MONTH||"all";FIN_FORM=navCopy(state.FIN_FORM);FIN_MOV_FORM=navCopy(state.FIN_MOV_FORM);FIN_DETAIL_KEY=state.FIN_DETAIL_KEY||null;FIN_SERVICE_FILTER=state.FIN_SERVICE_FILTER||"all";FIN_SERVICE_GROUP=state.FIN_SERVICE_GROUP||"servicos";FIN_SERVICE_DETAIL_PERIOD=state.FIN_SERVICE_DETAIL_PERIOD||null;DOC_FOLDER_ID=state.DOC_FOLDER_ID||null;DOC_NOTE_ID=state.DOC_NOTE_ID||null;DOC_FOLDER_FILTER=state.DOC_FOLDER_FILTER||"all";DOC_ACTIVE_ID=state.DOC_ACTIVE_ID||null;
 }
 let APP_POSITION_KEY="carteira:lastPosition",APP_RESTORE_SCROLL=null;
 function persistAppPosition(){
@@ -922,7 +923,7 @@ function restoreAppPosition(){
 function renderBackControl(){
   const app=$("#app");if(!app)return;
   const old=app.querySelector(".app-backbar");if(old)old.remove();
-  if(view==="documentos"&&(DOC_FOLDER_ID||DOC_NOTE_ID))return;
+  if(view==="documentos"&&(DOC_FOLDER_ID||DOC_NOTE_ID)||view==="financeDocuments")return;
   if(NAV_INDEX<=0)return;
   app.insertAdjacentHTML("afterbegin",'<div class="app-backbar"><button type="button" class="app-back-button" onclick="backNav()" aria-label="Voltar para a tela anterior"><span class="app-back-icon" aria-hidden="true">‹</span><span>Voltar</span></button></div>');
 }
