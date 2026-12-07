@@ -503,6 +503,18 @@ nav .brand.finance-brand .brand-name{font-family:"Instrument Serif",Georgia,seri
 body.finance-mode nav .brand{gap:14px;font-size:32px;white-space:normal}
 body.finance-mode nav .brand .logo{width:44px;height:44px;flex:none;border-radius:50%;background:linear-gradient(135deg,#e7bd7a,#b98846)!important;color:#1b1608!important;font-size:23px}
 body.finance-mode nav .brand .brand-name{font-family:"Instrument Serif",Georgia,serif;font-size:32px;line-height:1}
+
+/* Cabeçalhos dos módulos: marca compacta e consistente */
+nav .brand{align-items:center;gap:12px;min-width:0}
+nav .brand .logo{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#e7bd7a,#b98846)!important;color:#1b1608!important;font-family:Arial,sans-serif;font-size:24px;line-height:1}
+nav .brand .brand-name{min-width:0;font-family:"Instrument Serif",Georgia,serif;font-size:32px;line-height:1;white-space:nowrap;letter-spacing:-.3px}
+nav .brand .module-switch-trigger{flex:0 0 36px;margin-left:auto!important}
+@media(max-width:520px){
+ nav .brand{gap:9px}
+ nav .brand .logo{width:38px;height:38px;flex-basis:38px;font-size:21px}
+ nav .brand .brand-name{font-size:27px}
+ nav .brand .module-switch-trigger{width:32px;height:32px;flex-basis:32px}
+}
 </style></head><body><main id="app"><div style="max-width:520px;margin:10vh auto;padding:24px;color:#e8efed"><h2>Carregando Carteira…</h2><p style="color:#9aaba7">Aguarde um instante.</p></div></main><script>
 (function(){
  function showBootError(message){
@@ -1930,7 +1942,7 @@ function render(){
 const financeMode=view==="financeiroBruto"||view==="financeiro"||view==="planejamento"||view==="financeDocuments"||view==="financeObjectives";
 document.body.classList.toggle("finance-mode",financeMode);
 const switcher='<button type="button" class="module-switch-trigger" onclick="toggleModuleMenu(event)" aria-label="Trocar de ambiente" title="Trocar de ambiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4M4 7h16M8 21l-4-4 4-4M20 17H4"/></svg></button><div class="module-switch-menu" id="moduleSwitchMenu" hidden><button type="button" class="'+(!financeMode?'current':'')+'" onclick="switchAppModule(\'barbearia\')">✂　Barbearia</button><button type="button" class="'+(financeMode?'current':'')+'" onclick="switchAppModule(\'financeiro\')">↗　Financeiro</button></div>';
-const brand='<div class="brand"><span class="logo">✂</span><span class="brand-name">'+(financeMode?'Carteira':'Gestão do Guto')+'</span>'+switcher+'</div>';
+const brand='<div class="brand '+(financeMode?'finance-brand':'')+'"><span class="logo">✂</span><span class="brand-name">'+(financeMode?'Financeiro':'Carteira')+'</span>'+switcher+'</div>';
 const financeNav=[['financeiroBruto','↗','Entradas brutas'],['planejamento','▤','Planejamento'],['financeDocuments','▤','Documentos'],['financeObjectives','◎','Objetivos']];
 const barberNav=NAV.map(([k,t])=>{const add=view=="form"&&form&&form.isNew,inC=["clientes","ficha","form","naoqualificados","unqualifiedFicha","unqualifiedForm"].includes(view)&&!add;return '<button class="'+(k=="clientes"?(inC?"on":""):k=="adicionar"?(add?"on":""):view==k?"on":"")+'" onclick="'+(k=="adicionar"?"newC()":"go(\'"+k+"\')")+'">'+sv(IC[k])+'<span>'+t+'</span></button>'+(k=="clientes"&&inC?[["novos","Novos clientes"],["fixos","Clientes fixos"],["assinatura","Assinantes"],["naoqualificados","Desqualificados"],["nao_retorno","Não retornaram"]].map(([sub,label])=>'<button class="s2 '+(F.sub==sub&&view=="clientes"?"on2":"")+'" onclick="goSub(\''+sub+'\')">'+label+'</button>').join(""):"")}).join("");
 const financeNavHtml=financeNav.map(([key,ico,label])=>{const active=key==="lancamentos"?view==="financeiro"&&FIN_TAB==="lancamentos":key==="servicos"||key==="produtos"||key==="assinaturas"?view==="financeiro"&&FIN_TAB===key:view===key;return '<button class="'+(active?"on":"")+'" onclick="openFinanceSection(\''+key+'\')"><span class="finance-nav-icon">'+ico+'</span><span>'+label+'</span></button>'}).join("");
