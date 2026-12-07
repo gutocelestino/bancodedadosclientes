@@ -1359,28 +1359,82 @@ function goalsView(allRows){
 }
 
 const FIN_OBJ_KEY="gestao_guto_objetivos_v1";
-let FIN_OBJ_AREA_FORM=false;
-function finObjLoad(){try{const x=JSON.parse(localStorage.getItem(FIN_OBJ_KEY)||"null");return Array.isArray(x)?x:[]}catch(e){return[]}}
-function finObjSave(x){localStorage.setItem(FIN_OBJ_KEY,JSON.stringify(x))}
-function finObjMoney(v){return new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(v)||0)}
-function finObjAddArea(){FIN_OBJ_AREA_FORM=true;financeObjectivesView();const input=document.getElementById("finObjAreaName");if(input)input.focus()}
-function finObjCancelArea(){FIN_OBJ_AREA_FORM=false;financeObjectivesView()}
-function finObjSaveArea(){const input=document.getElementById("finObjAreaName"),name=String(input?.value||"").trim();if(!name){toast("Digite um nome para a área.");input?.focus();return}const a=finObjLoad();if(a.some(x=>String(x.name||"").trim().toLowerCase()===name.toLowerCase())){toast("Já existe uma área com esse nome.");input?.focus();return}a.push({id:"area"+Date.now(),name,goals:[]});finObjSave(a);FIN_OBJ_AREA_FORM=false;financeObjectivesView();toast("Área criada.")}
-function finObjRenameArea(id){const a=finObjLoad(),x=a.find(v=>v.id===id);if(!x)return;const n=prompt("Nome da área:",x.name);if(n&&n.trim()){x.name=n.trim();finObjSave(a);financeObjectivesView()}}
-function finObjDeleteArea(id){const a=finObjLoad(),x=a.find(v=>v.id===id);if(!x||!confirm("Excluir esta área e os objetivos dela?"))return;finObjSave(a.filter(v=>v.id!==id));financeObjectivesView()}
-function finObjAddGoal(id){const a=finObjLoad(),x=a.find(v=>v.id===id);if(!x)return;const name=prompt("Nome do objetivo:");if(!name||!name.trim())return;const target=Number((prompt("Qual valor você quer alcançar?","0")||"0").replace(",","."));x.goals.push({id:"obj"+Date.now(),name:name.trim(),description:"",target:Math.max(0,target||0),saved:0,date:"",priority:"Média",tasks:[],needs:[]});finObjSave(a);financeObjectivesView()}
-function finObjEditGoal(areaId,id){const a=finObjLoad(),x=a.find(v=>v.id===areaId),g=x&&x.goals.find(v=>v.id===id);if(!g)return;const choice=prompt("Editar objetivo\n1 - Nome\n2 - Descrição\n3 - Valor desejado\n4 - Valor já conquistado/guardado\n5 - Prazo (AAAA-MM-DD)\n6 - Prioridade\n7 - Adicionar etapa (o que preciso fazer?)\n8 - Adicionar recurso (o que preciso ter?)\n9 - Excluir objetivo\n\nEscolha uma opção:");if(!choice)return;
-if(choice==="1"){const v=prompt("Nome:",g.name);if(v&&v.trim())g.name=v.trim()}else if(choice==="2"){const v=prompt("Descrição:",g.description||"");if(v!==null)g.description=v}else if(choice==="3"||choice==="4"){const k=choice==="3"?"target":"saved",v=prompt("Valor em reais:",String(g[k]||0));if(v!==null)g[k]=Math.max(0,Number(v.replace(",","."))||0)}else if(choice==="5"){const v=prompt("Prazo (AAAA-MM-DD):",g.date||"");if(v!==null)g.date=v}else if(choice==="6"){const v=prompt("Prioridade:",g.priority||"Média");if(v)g.priority=v}else if(choice==="7"||choice==="8"){const v=prompt(choice==="7"?"Qual etapa precisa ser feita?":"O que você precisa ter ou conseguir?");if(v&&v.trim())g[choice==="7"?"tasks":"needs"].push({id:"item"+Date.now(),text:v.trim(),done:false})}else if(choice==="9"){if(confirm("Excluir este objetivo?"))x.goals=x.goals.filter(v=>v.id!==id)}
-finObjSave(a);financeObjectivesView()}
-function finObjToggle(areaId,goalId,list,itemId,done){const a=finObjLoad(),x=a.find(v=>v.id===areaId),g=x&&x.goals.find(v=>v.id===goalId),it=g&&g[list].find(v=>v.id===itemId);if(!it)return;it.done=done;finObjSave(a);financeObjectivesView()}
-function finObjDeleteItem(areaId,goalId,list,itemId){const a=finObjLoad(),x=a.find(v=>v.id===areaId),g=x&&x.goals.find(v=>v.id===goalId);if(!g)return;g[list]=g[list].filter(v=>v.id!==itemId);finObjSave(a);financeObjectivesView()}
-function financeObjectivesView(){
-const areas=finObjLoad(),goals=areas.flatMap(a=>a.goals||[]),target=goals.reduce((n,g)=>n+(Number(g.target)||0),0),saved=goals.reduce((n,g)=>n+(Number(g.saved)||0),0),pct=target?Math.min(100,saved/target*100):0;
-const itemList=(a,g,key,title)=>'<div class="sub" style="font-weight:700;margin:10px 0 5px">'+title+'</div>'+(g[key]&&g[key].length?g[key].map(it=>'<div class="row" style="gap:7px;align-items:center;margin:5px 0"><label style="display:flex;gap:7px;align-items:center;flex:1"><input type="checkbox" '+(it.done?'checked':'')+' onchange="finObjToggle(\''+a.id+'\',\''+g.id+'\',\''+key+'\',\''+it.id+'\',this.checked)"><span style="'+(it.done?'text-decoration:line-through;opacity:.6':'')+'">'+esc(it.text)+'</span></label><button class="btn alt" onclick="finObjDeleteItem(\''+a.id+'\',\''+g.id+'\',\''+key+'\',\''+it.id+'\')">×</button></div>').join(""):'<div class="sub">Ainda não adicionado.</div>');
-const sections=areas.map(a=>'<section class="finance-panel" style="margin-top:14px"><div class="row" style="align-items:center"><div><h2 style="margin:0">'+esc(a.name)+'</h2><div class="sub">'+(a.goals||[]).length+' objetivo(s)</div></div><div style="display:flex;gap:6px"><button class="btn alt" onclick="finObjRenameArea(\''+a.id+'\')">Renomear</button><button class="btn alt" onclick="finObjDeleteArea(\''+a.id+'\')">Excluir</button></div></div>'+((a.goals||[]).length?a.goals.map(g=>{const p=g.target?Math.min(100,(g.saved||0)/g.target*100):0;return '<div style="border-top:1px solid var(--bd);margin-top:14px;padding-top:14px"><div class="row"><div><strong>'+esc(g.name)+'</strong><div class="sub">'+esc(g.description||"Sem descrição")+'</div></div><span class="badge">'+esc(g.priority||"Média")+'</span></div><div class="row" style="margin-top:10px"><strong>'+finObjMoney(g.saved)+'</strong><span class="sub">de '+finObjMoney(g.target)+'</span></div><div style="height:8px;background:var(--mut);border-radius:20px;overflow:hidden;margin:7px 0"><div style="height:100%;width:'+p+'%;background:var(--ok)"></div></div><div class="row sub"><span>'+Math.round(p)+'% concluído</span><span>'+(g.date?'Prazo: '+esc(g.date):'Sem prazo')+'</span></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px"><div>'+itemList(a,g,"tasks","O QUE PRECISO FAZER?")+'</div><div>'+itemList(a,g,"needs","O QUE PRECISO TER?")+'</div></div><button class="btn" style="margin-top:12px" onclick="finObjEditGoal(\''+a.id+'\',\''+g.id+'\')">Editar objetivo / adicionar itens</button></div>'}).join(""):'<div class="sub" style="padding:18px 0">Nenhum objetivo nesta área ainda.</div>')+'<button class="btn alt" style="margin-top:12px" onclick="finObjAddGoal(\''+a.id+'\')">＋ Novo objetivo</button></section>').join("");
-$("#app").innerHTML='<div class="finance-page"><div class="finance-head"><div><h1>Objetivos</h1><div class="sub">Organize seus planos por área da vida e acompanhe cada conquista.</div></div><button class="btn" onclick="finObjAddArea()">＋ Nova área</button></div>'+(FIN_OBJ_AREA_FORM?'<section class="finance-panel" style="margin-top:14px"><h2 style="margin-top:0">Criar nova área</h2><label>Nome da área<input id="finObjAreaName" type="text" maxlength="50" placeholder="Ex.: Trabalho, Pessoal, Estudos"></label><div class="finance-actions" style="margin-top:12px"><button class="btn" onclick="finObjSaveArea()">Salvar área</button><button class="btn alt" onclick="finObjCancelArea()">Cancelar</button></div></section>':'')+'<div class="finance-kpis">'+finKpi("Objetivos",finInt(goals.length),"Em todas as áreas")+finKpi("Valor das metas",finObjMoney(target),"Total desejado")+finKpi("Já conquistado",finObjMoney(saved),"Valor acumulado")+finKpi("Progresso geral",Math.round(pct)+"%","Sobre o total")+'</div>'+ (sections.length?sections.join(""):'<div class="finance-panel">Crie sua primeira área para começar.</div>')+'</div>';
+let FIN_OBJ_FORM={type:"",areaId:"",goalId:""};
+function finObjLoad(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(FIN_OBJ_KEY)||"[]");
+  if(!Array.isArray(raw))return [];
+  return raw.map((a,i)=>({id:String(a.id||"area"+i),name:String(a.name||"Área sem nome"),goals:(Array.isArray(a.goals)?a.goals:[]).map((g,j)=>({id:String(g.id||"obj"+i+"_"+j),name:String(g.name||"Objetivo sem nome"),description:String(g.description||""),target:Math.max(0,Number(g.target)||0),saved:Math.max(0,Number(g.saved)||0),date:String(g.date||""),priority:["Baixa","Média","Alta"].includes(g.priority)?g.priority:"Média",tasks:Array.isArray(g.tasks)?g.tasks:[],needs:Array.isArray(g.needs)?g.needs:[]}))}));
+ }catch(e){console.error("Erro ao ler objetivos",e);return []}
 }
-
+function finObjSave(data){
+ try{localStorage.setItem(FIN_OBJ_KEY,JSON.stringify(data));return true}
+ catch(e){toast("Não consegui salvar. Verifique o espaço disponível no navegador.");return false}
+}
+function finObjMoney(v){return new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(v)||0)}
+function finObjCloseForm(){FIN_OBJ_FORM={type:"",areaId:"",goalId:""};financeObjectivesView()}
+function finObjNewArea(){FIN_OBJ_FORM={type:"area",areaId:"",goalId:""};financeObjectivesView()}
+function finObjEditArea(id){FIN_OBJ_FORM={type:"area",areaId:id,goalId:""};financeObjectivesView()}
+function finObjNewGoal(areaId){FIN_OBJ_FORM={type:"goal",areaId,goalId:""};financeObjectivesView()}
+function finObjEditGoal(areaId,goalId){FIN_OBJ_FORM={type:"goal",areaId,goalId};financeObjectivesView()}
+function finObjSaveArea(){
+ const name=String(document.getElementById("finObjAreaName")?.value||"").trim();
+ if(!name){toast("Digite um nome para a área.");return}
+ const data=finObjLoad(),editing=data.find(a=>a.id===FIN_OBJ_FORM.areaId);
+ if(data.some(a=>a.id!==FIN_OBJ_FORM.areaId&&a.name.toLowerCase()===name.toLowerCase())){toast("Já existe uma área com esse nome.");return}
+ if(editing)editing.name=name;else data.push({id:"area"+Date.now(),name,goals:[]});
+ if(finObjSave(data)){FIN_OBJ_FORM={type:"",areaId:"",goalId:""};financeObjectivesView();toast(editing?"Área atualizada.":"Área criada.")}
+}
+function finObjDeleteArea(id){
+ const data=finObjLoad(),area=data.find(a=>a.id===id);if(!area)return;
+ if(!confirm("Excluir a área e todos os objetivos dela?"))return;
+ if(finObjSave(data.filter(a=>a.id!==id))){financeObjectivesView();toast("Área excluída.")}
+}
+function finObjSaveGoal(){
+ const data=finObjLoad(),area=data.find(a=>a.id===FIN_OBJ_FORM.areaId);if(!area)return;
+ const val=id=>String(document.getElementById(id)?.value||"").trim();
+ const name=val("finObjGoalName"),description=val("finObjGoalDescription");
+ const target=Number(val("finObjGoalTarget").replace(",", "."))||0;
+ const saved=Number(val("finObjGoalSaved").replace(",", "."))||0;
+ const date=val("finObjGoalDate"),priority=val("finObjGoalPriority")||"Média";
+ if(!name){toast("Dê um nome para o objetivo.");return}
+ if(target<0||saved<0){toast("Os valores não podem ser negativos.");return}
+ const existing=area.goals.find(g=>g.id===FIN_OBJ_FORM.goalId);
+ const goal={id:existing?existing.id:"obj"+Date.now(),name,description,target:Math.max(0,target),saved:Math.max(0,saved),date,priority,tasks:existing?.tasks||[],needs:existing?.needs||[]};
+ if(existing)area.goals=area.goals.map(g=>g.id===existing.id?goal:g);else area.goals.push(goal);
+ if(finObjSave(data)){FIN_OBJ_FORM={type:"",areaId:"",goalId:""};financeObjectivesView();toast(existing?"Objetivo atualizado.":"Objetivo criado.")}
+}
+function finObjDeleteGoal(areaId,goalId){
+ const data=finObjLoad(),area=data.find(a=>a.id===areaId);if(!area||!confirm("Excluir este objetivo?"))return;
+ area.goals=area.goals.filter(g=>g.id!==goalId);
+ if(finObjSave(data)){FIN_OBJ_FORM={type:"",areaId:"",goalId:""};financeObjectivesView();toast("Objetivo excluído.")}
+}
+function finObjAddItem(areaId,goalId,list){
+ const input=document.getElementById("finObjItem_"+list+"_"+goalId),value=String(input?.value||"").trim();
+ if(!value){toast("Escreva o item antes de adicionar.");input?.focus();return}
+ const data=finObjLoad(),area=data.find(a=>a.id===areaId),goal=area?.goals.find(g=>g.id===goalId);if(!goal)return;
+ if(!Array.isArray(goal[list]))goal[list]=[];
+ goal[list].push({id:"item"+Date.now(),text:value,done:false});
+ if(finObjSave(data))financeObjectivesView();
+}
+function finObjToggle(areaId,goalId,list,itemId,done){
+ const data=finObjLoad(),area=data.find(a=>a.id===areaId),goal=area?.goals.find(g=>g.id===goalId),item=goal?.[list]?.find(i=>i.id===itemId);
+ if(!item)return;item.done=!!done;if(finObjSave(data))financeObjectivesView();
+}
+function finObjDeleteItem(areaId,goalId,list,itemId){
+ const data=finObjLoad(),area=data.find(a=>a.id===areaId),goal=area?.goals.find(g=>g.id===goalId);if(!goal)return;
+ goal[list]=goal[list].filter(i=>i.id!==itemId);if(finObjSave(data))financeObjectivesView();
+}
+function financeObjectivesView(){
+ const areas=finObjLoad(),goals=areas.flatMap(a=>a.goals),target=goals.reduce((n,g)=>n+g.target,0),saved=goals.reduce((n,g)=>n+g.saved,0),pct=target?Math.min(100,saved/target*100):0;
+ const editingArea=FIN_OBJ_FORM.type==="area"?areas.find(a=>a.id===FIN_OBJ_FORM.areaId):null;
+ const editingGoal=FIN_OBJ_FORM.type==="goal"?areas.find(a=>a.id===FIN_OBJ_FORM.areaId)?.goals.find(g=>g.id===FIN_OBJ_FORM.goalId):null;
+ const areaForm=FIN_OBJ_FORM.type==="area"?'<section class="finance-panel"><h2>'+(editingArea?"Editar área":"Nova área")+'</h2><label>Nome da área<input id="finObjAreaName" maxlength="60" placeholder="Ex.: Pessoal, Trabalho, Saúde" value="'+(editingArea?esc(editingArea.name):"")+'"></label><div class="finance-actions"><button class="btn" onclick="finObjSaveArea()">Salvar área</button><button class="btn alt" onclick="finObjCloseForm()">Cancelar</button></div></section>':"";
+ const goalForm=FIN_OBJ_FORM.type==="goal"?'<section class="finance-panel"><h2>'+(editingGoal?"Editar objetivo":"Novo objetivo")+'</h2><div class="finance-filters"><label>Nome do objetivo<input id="finObjGoalName" maxlength="90" placeholder="Ex.: Fazer uma viagem" value="'+(editingGoal?esc(editingGoal.name):"")+'"></label><label>Prioridade<select id="finObjGoalPriority"><option '+((editingGoal?.priority||"Média")==="Baixa"?"selected":"")+'>Baixa</option><option '+((editingGoal?.priority||"Média")==="Média"?"selected":"")+'>Média</option><option '+((editingGoal?.priority||"Média")==="Alta"?"selected":"")+'>Alta</option></select></label><label>Valor desejado (R$)<input id="finObjGoalTarget" inputmode="decimal" placeholder="0,00" value="'+(editingGoal?editingGoal.target:"")+'"></label><label>Já conquistado / guardado (R$)<input id="finObjGoalSaved" inputmode="decimal" placeholder="0,00" value="'+(editingGoal?editingGoal.saved:"0")+'"></label><label>Prazo<input id="finObjGoalDate" type="date" value="'+(editingGoal?esc(editingGoal.date):"")+'"></label><label style="grid-column:1/-1">Descrição<textarea id="finObjGoalDescription" rows="2" placeholder="O que você quer alcançar?">'+(editingGoal?esc(editingGoal.description):"")+'</textarea></label></div><div class="finance-actions"><button class="btn" onclick="finObjSaveGoal()">Salvar objetivo</button><button class="btn alt" onclick="finObjCloseForm()">Cancelar</button>'+(editingGoal?'<button class="btn alt" onclick="finObjDeleteGoal(\''+FIN_OBJ_FORM.areaId+'\',\''+editingGoal.id+'\')">Excluir objetivo</button>':"")+'</div></section>':"";
+ const listHtml=(a,g,key,label)=>'<div style="margin-top:12px"><div class="sub" style="font-weight:700;margin-bottom:7px">'+label+'</div>'+(g[key].length?g[key].map(it=>'<div class="row" style="gap:8px;align-items:center;margin:6px 0"><label style="display:flex;gap:8px;align-items:center;flex:1;min-width:0"><input type="checkbox" '+(it.done?"checked":"")+' onchange="finObjToggle(\''+a.id+'\',\''+g.id+'\',\''+key+'\',\''+it.id+'\',this.checked)"><span style="'+(it.done?"text-decoration:line-through;opacity:.55":"")+';overflow-wrap:anywhere">'+esc(it.text)+'</span></label><button class="btn alt" aria-label="Excluir item" onclick="finObjDeleteItem(\''+a.id+'\',\''+g.id+'\',\''+key+'\',\''+it.id+'\')">×</button></div>').join(""):'<div class="sub">Nenhum item adicionado.</div>')+'<div class="row" style="gap:7px;margin-top:8px"><input id="finObjItem_'+key+'_'+g.id+'" placeholder="Adicionar item..." style="flex:1;min-width:0"><button class="btn alt" onclick="finObjAddItem(\''+a.id+'\',\''+g.id+'\',\''+key+'\')">Adicionar</button></div></div>';
+ const cards=areas.map(a=>'<section class="finance-panel"><div class="row" style="align-items:center;gap:10px"><div style="min-width:0;flex:1"><h2 style="margin:0">'+esc(a.name)+'</h2><div class="sub">'+a.goals.length+' objetivo(s)</div></div><button class="btn alt" onclick="finObjEditArea(\''+a.id+'\')">Editar área</button><button class="btn alt" onclick="finObjDeleteArea(\''+a.id+'\')">Excluir</button></div>'+(a.goals.length?a.goals.map(g=>{const progress=g.target?Math.min(100,g.saved/g.target*100):0;return '<div style="border-top:1px solid var(--bd);margin-top:14px;padding-top:14px"><div class="row" style="align-items:flex-start"><div style="min-width:0;flex:1"><strong>'+esc(g.name)+'</strong><div class="sub">'+esc(g.description||"Sem descrição")+'</div></div><span class="finance-pill">'+esc(g.priority)+'</span></div><div class="row" style="margin-top:12px"><strong>'+finObjMoney(g.saved)+'</strong><span class="sub">de '+finObjMoney(g.target)+'</span></div><div style="height:9px;background:var(--mut);border-radius:20px;overflow:hidden;margin:7px 0"><div style="height:100%;width:'+progress+'%;background:var(--ok)"></div></div><div class="row sub"><span>'+Math.round(progress)+'% concluído</span><span>'+(g.date?"Prazo: "+esc(g.date):"Sem prazo definido")+'</span></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px"><div>'+listHtml(a,g,"tasks","O QUE PRECISO FAZER?")+'</div><div>'+listHtml(a,g,"needs","O QUE PRECISO TER?")+'</div></div><div class="finance-actions"><button class="btn alt" onclick="finObjEditGoal(\''+a.id+'\',\''+g.id+'\')">Editar objetivo</button></div></div>'}).join(""):'<div class="finance-empty">Ainda não há objetivos nesta área.</div>')+'<div class="finance-actions"><button class="btn" onclick="finObjNewGoal(\''+a.id+'\')">＋ Novo objetivo</button></div></section>').join("");
+ $("#app").innerHTML='<div class="finance-page"><div class="finance-head"><div><h1>Objetivos</h1><div class="sub">Separe seus planos por área e acompanhe o progresso de cada conquista.</div></div><button class="btn" onclick="finObjNewArea()">＋ Nova área</button></div><div class="finance-kpis">'+finKpi("Objetivos",finInt(goals.length),"Em todas as áreas")+finKpi("Valor desejado",finObjMoney(target),"Somatório das metas")+finKpi("Já conquistado",finObjMoney(saved),"Valor acumulado")+finKpi("Progresso geral",Math.round(pct)+"%","Sobre o valor desejado")+'</div>'+areaForm+goalForm+(cards||'<section class="finance-panel"><div class="finance-empty">Você ainda não criou nenhuma área.<br>Comece adicionando uma área para organizar seus objetivos.</div><button class="btn" onclick="finObjNewArea()">＋ Criar primeira área</button></section>')+'</div>';
+}
 function notificationItems(r=rows()){
  const today=iso(),items=[];
  r.filter(c=>returnEligible(c)&&c.st==="atrasado").forEach(c=>{
