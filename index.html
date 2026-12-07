@@ -1409,7 +1409,7 @@ function finObjSaveGoal(){
  if(!name){toast("Dê um nome para o objetivo.");return}
  if(target<0||saved<0){toast("Os valores não podem ser negativos.");return}
  const existing=area.goals.find(g=>g.id===FIN_OBJ_FORM.goalId);
- const goal={id:existing?existing.id:"obj"+Date.now(),name,description,target:Math.max(0,target),saved:Math.max(0,saved),date,priority,tasks:existing?.tasks||[],needs:existing?.needs||[]};
+ const goal={id:existing?existing.id:"obj"+Date.now(),name,description,target:Math.max(0,target),saved:Math.max(0,saved),date,priority,tasks:existing?.tasks||[],needs:[],done:!!existing?.done,images:Array.isArray(existing?.images)?existing.images:[]};
  if(existing)area.goals=area.goals.map(g=>g.id===existing.id?goal:g);else area.goals.push(goal);
  if(finObjSave(data)){FIN_OBJ_FORM={type:"",areaId:"",goalId:""};financeObjectivesView();toast(existing?"Objetivo atualizado.":"Objetivo criado.")}
 }
