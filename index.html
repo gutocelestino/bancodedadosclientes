@@ -519,6 +519,33 @@ nav .brand .module-switch-trigger{flex:0 0 36px;margin-left:auto!important}
 /* Ícone de cédulas exclusivo do módulo Financeiro */
 nav .brand .finance-money-logo{background:linear-gradient(135deg,#e7bd7a,#b98846)!important;color:#1b1608!important}
 nav .brand .finance-money-logo svg{display:block;width:27px;height:27px;max-width:27px;max-height:27px}
+
+/* Objetivos: contador de tarefas e setas alinhadas */
+.finance-page .goal-card-closed .goal-collapsed-trigger{
+  grid-template-columns:minmax(0,1fr) auto auto auto 36px!important;
+  grid-template-areas:"name value date count arrow"!important;
+}
+.finance-page .goal-card-closed .goal-collapsed-trigger>.goal-task-count{
+  grid-area:count!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:48px!important;height:34px!important;padding:0 10px!important;
+  border:1px solid var(--bd)!important;border-radius:9px!important;background:var(--mut)!important;
+  color:var(--sub)!important;font-size:13px!important;font-weight:700!important;font-variant-numeric:tabular-nums;white-space:nowrap!important;
+}
+.finance-page .goal-card-closed .goal-chevron{
+  width:36px!important;height:36px!important;padding:0!important;display:grid!important;place-items:center!important;
+  align-self:center!important;justify-self:center!important;line-height:0!important;
+}
+.finance-page .goal-chevron svg,.finance-page .goal-collapse-arrow svg{
+  display:block!important;width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;
+  stroke-width:2.5!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.finance-page .goal-collapse-arrow{display:grid!important;place-items:center!important;padding:0!important;line-height:0!important}
+@media(max-width:760px){
+ .finance-page .goal-card-closed .goal-collapsed-trigger{
+  grid-template-columns:minmax(0,1fr) auto 36px!important;
+  grid-template-areas:"name count arrow" "value date arrow"!important;
+ }
+}
 </style></head><body><main id="app"><div style="max-width:520px;margin:10vh auto;padding:24px;color:#e8efed"><h2>Carregando Carteira…</h2><p style="color:#9aaba7">Aguarde um instante.</p></div></main><script>
 (function(){
  function showBootError(message){
@@ -1719,11 +1746,14 @@ function financeObjectivesView(){
  const tabs=areas.map(a=>'<button class="btn '+(active&&a.id===active.id?'':'alt')+'" draggable="true" ondragstart="finObjDragStart(\''+a.id+'\',event)" ondragover="finObjDragOver(event)" ondrop="finObjDropArea(\''+a.id+'\',event)" style="white-space:nowrap;flex:0 0 auto;cursor:grab" title="Arraste para reorganizar" onclick="finObjSelectArea(\''+a.id+'\')">⠿ '+esc(a.name)+(a.goals.length?' <span style="opacity:.7">('+a.goals.length+')</span>':'')+'</button>').join("");
  const cards=active?active.goals.map(g=>{
   const progress=g.target?Math.min(100,g.saved/g.target*100):0;
+  const taskItems=Array.isArray(g.tasks)?g.tasks:[];
+  const taskDone=taskItems.filter(item=>item.done).length;
+  const taskCount=taskDone+"/"+taskItems.length;
   const toggleCall="finObjToggleCollapse('"+active.id+"','"+g.id+"')";
   if(g.collapsed===true){
-   return '<section class="finance-panel goal-card goal-card-closed" ondragover="finObjDragOver(event)" ondrop="finObjDrop(event,\''+active.id+'\',\''+g.id+'\')"><button type="button" class="goal-drag-handle" draggable="true" ondragstart="finObjDragStart(event,\''+active.id+'\',\''+g.id+'\')" ondragend="finObjDragEnd()" aria-label="Arrastar para reorganizar" title="Arraste para reorganizar">⠿</button><button type="button" class="goal-collapsed-trigger" onclick="'+toggleCall+'" aria-label="Abrir '+esc(g.name)+'" aria-expanded="false"><strong>'+esc(g.name)+'</strong><span class="goal-target-value">'+(g.target>0?finObjMoney(g.target):"Definir valor")+'</span><span class="goal-target-date">'+(g.date?"Até "+String(g.date).split("-").reverse().join("/"):"Sem prazo")+'</span><span class="goal-chevron" aria-hidden="true">⌄</span></button></section>';
+   return '<section class="finance-panel goal-card goal-card-closed" ondragover="finObjDragOver(event)" ondrop="finObjDrop(event,\''+active.id+'\',\''+g.id+'\')"><button type="button" class="goal-drag-handle" draggable="true" ondragstart="finObjDragStart(event,\''+active.id+'\',\''+g.id+'\')" ondragend="finObjDragEnd()" aria-label="Arrastar para reorganizar" title="Arraste para reorganizar">⠿</button><button type="button" class="goal-collapsed-trigger" onclick="'+toggleCall+'" aria-label="Abrir '+esc(g.name)+'" aria-expanded="false"><strong>'+esc(g.name)+'</strong><span class="goal-target-value">'+(g.target>0?finObjMoney(g.target):"Definir valor")+'</span><span class="goal-target-date">'+(g.date?"Até "+String(g.date).split("-").reverse().join("/"):"Sem prazo")+'</span><span class="goal-task-count" title="Tarefas concluídas"> '+taskCount+' </span><span class="goal-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></button></section>';
   }
-  const head='<div class="goal-expanded-head"><div class="goal-expanded-copy" style="'+(g.done?'opacity:.6':'')+'"><strong>'+esc(g.name)+'</strong><div class="sub">'+esc(g.description||"Sem descrição")+'</div></div><span class="finance-pill goal-priority">'+esc(g.priority)+'</span><button type="button" class="btn '+(g.done?'alt':'')+' goal-complete-btn" onclick="finObjToggleGoal(\''+active.id+'\',\''+g.id+'\','+(!g.done)+')">'+(g.done?'Concluído ✓':'Concluir objetivo')+'</button><button type="button" class="goal-collapse-arrow" onclick="'+toggleCall+'" aria-label="Minimizar '+esc(g.name)+'" aria-expanded="true">⌃</button></div>';
+  const head='<div class="goal-expanded-head"><div class="goal-expanded-copy" style="'+(g.done?'opacity:.6':'')+'"><strong>'+esc(g.name)+'</strong><div class="sub">'+esc(g.description||"Sem descrição")+'</div></div><span class="finance-pill goal-priority">'+esc(g.priority)+'</span><button type="button" class="btn '+(g.done?'alt':'')+' goal-complete-btn" onclick="finObjToggleGoal(\''+active.id+'\',\''+g.id+'\','+(!g.done)+')">'+(g.done?'Concluído ✓':'Concluir objetivo')+'</button><button type="button" class="goal-collapse-arrow" onclick="'+toggleCall+'" aria-label="Minimizar '+esc(g.name)+'" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 15 6-6 6 6"/></svg></button></div>';
   const details='<div class="goal-details"><div class="row" style="margin-top:12px"><strong>'+finObjMoney(g.saved)+'</strong><span class="sub">de '+finObjMoney(g.target)+'</span></div><div class="row" style="gap:8px;margin-top:10px;align-items:end;flex-wrap:wrap"><label style="flex:1;min-width:150px;font-size:12px;color:var(--sub)">Quanto já juntei? (R$)<input id="finObjQuickSaved_'+g.id+'" type="number" min="0" step="0.01" value="'+(Number(g.saved)||0)+'" placeholder="0,00" style="display:block;width:100%;margin-top:5px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:10px;font:inherit"></label><button type="button" class="btn alt" onclick="finObjQuickSave(\''+active.id+'\',\''+g.id+'\')">Atualizar valor</button></div><div style="height:9px;background:var(--mut);border-radius:20px;overflow:hidden;margin:7px 0"><div style="height:100%;width:'+progress+'%;background:var(--ok)"></div></div><div class="row sub"><span>'+Math.round(progress)+'% concluído</span><span>'+(g.date?"Prazo: "+esc(g.date):"Sem prazo definido")+'</span></div>'+listHtml(active,g,"tasks","O QUE PRECISO FAZER?")+'<div style="margin-top:14px"><div class="sub" style="font-weight:700;margin-bottom:8px">IMAGENS DO OBJETIVO</div><div style="display:flex;gap:9px;flex-wrap:wrap">'+(g.images||[]).map(im=>'<div style="position:relative;width:112px;height:112px"><button type="button" class="goal-image-thumb" aria-label="Ampliar imagem" onclick="finObjViewImage(\''+im.src+'\')"><img src="'+im.src+'" alt="Imagem do objetivo"></button><button type="button" class="btn alt" style="position:absolute;right:3px;top:3px;padding:3px 7px" aria-label="Excluir imagem" onclick="finObjDeleteImage(\''+active.id+'\',\''+g.id+'\',\''+im.id+'\')">×</button></div>').join("")+'</div><label class="btn alt" style="display:inline-flex;margin-top:9px;cursor:pointer">＋ Adicionar imagem<input type="file" accept="image/*" style="display:none" onchange="finObjAddImage(\''+active.id+'\',\''+g.id+'\',this)"></label></div><div class="finance-actions"><button class="btn alt" onclick="finObjEditGoal(\''+active.id+'\',\''+g.id+'\')">Editar objetivo</button></div>'+(editingGoal&&editingGoal.id===g.id?goalForm:"")+'</div>';
   return '<section class="finance-panel goal-card goal-card-open">'+head+details+'</section>';
  }).join(""):"";
