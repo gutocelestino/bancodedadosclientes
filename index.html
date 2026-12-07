@@ -342,6 +342,24 @@ body.finance-mode .stat.hot{background:linear-gradient(135deg,#80d7b7,#398d76);c
  .plan-paid{grid-column:2;grid-row:2;justify-self:end!important}
  .plan-expense-actions{grid-column:1/-1;justify-self:end!important}
 }
+
+/* Correção definitiva da tipografia dos valores do Planejamento */
+.finance-page .plan-panel .plan-expense>strong.plan-item-amount{
+  display:block!important;
+  font-size:14px!important;
+  line-height:1.25!important;
+  font-weight:650!important;
+  letter-spacing:0!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+  color:var(--fg)!important;
+}
+.finance-page .plan-panel .plan-expense-info>strong.plan-item-amount{display:none!important}
+@media(max-width:480px){
+  .finance-page .plan-panel .plan-expense>strong.plan-item-amount{font-size:13px!important}
+}
 </style></head><body><main id="app"><div style="max-width:520px;margin:10vh auto;padding:24px;color:#e8efed"><h2>Carregando Carteira…</h2><p style="color:#9aaba7">Aguarde um instante.</p></div></main><script>
 (function(){
  function showBootError(message){
