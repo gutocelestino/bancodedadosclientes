@@ -221,6 +221,10 @@ label{display:block;font-size:12px;color:var(--sub);margin-top:12px}
 .client-reg-panel{border-color:#d6aa5c66;background:linear-gradient(135deg,#242119,#1f1e1a)}
 
 .finance-page{max-width:100%;padding-bottom:28px}
+/* Corrige os checkboxes que herdavam width:100% dos campos de formulário */
+.finance-page input[type="checkbox"]{width:18px!important;min-width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;padding:0;accent-color:var(--ok);cursor:pointer}
+.finance-page .row>label{display:flex;align-items:center;gap:9px;min-width:0}
+.finance-page .row>label>span{min-width:0;overflow-wrap:anywhere}
 .finance-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .finance-head .sub{max-width:520px;line-height:1.5}
 .finance-filters{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
