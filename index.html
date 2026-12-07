@@ -1369,7 +1369,7 @@ function notificationCard(n){
  return '<div class="notify-card"><div class="notify-icon">'+sv(n.icon||IC.clientes||"")+'</div><div class="notify-content"><strong>'+esc(n.title)+'</strong><div class="notify-meta">'+label+' · '+esc(n.detail)+'</div><div style="margin-top:7px">'+esc(n.message)+'</div><div class="notify-action"><button class="btn alt" onclick="open_(\''+n.client.id+'\')">Abrir cliente</button></div></div></div>';
 }
 
-const PLAN_KEY="financeiro_planejamento_v1";let PLAN_MONTH=new Date().toISOString().slice(0,7),PLAN_FORM_TYPE="",PLAN_EDIT_ID=null,PLAN_SHOW_CALENDAR=false,PLAN_CAL_MODE="grid";
+const PLAN_KEY="financeiro_planejamento_v1";let PLAN_MONTH=new Date().toISOString().slice(0,7),PLAN_FORM_TYPE="",PLAN_EDIT_ID=null,PLAN_SHOW_CALENDAR=false,PLAN_CAL_MODE="grid",PLAN_SHOW_DOCUMENTS=false,DOC_ACTIVE_ID=null,DOC_FOLDER_FILTER="all";
 function planStore(){
  try{
   const d=JSON.parse(localStorage.getItem(PLAN_KEY)||"{}");
