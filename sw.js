@@ -1,4 +1,4 @@
-const CACHE_NAME = "carteira-pwa-v89";
+const CACHE_NAME = "carteira-pwa-v90";
 const APP_SCOPE = self.registration.scope;
 const APP_ROOT = new URL("./", APP_SCOPE);
 
