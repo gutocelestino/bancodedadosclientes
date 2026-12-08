@@ -764,7 +764,9 @@ nav .brand .finance-money-logo svg circle{
 @media(min-width:800px){
   nav .brand.finance-brand .finance-logo{width:48px!important;height:48px!important}
 }
-</style></head><body><main id="app"><div style="max-width:520px;margin:10vh auto;padding:24px;color:#e8efed"><h2>Carregando Carteira…</h2><p style="color:#9aaba7">Aguarde um instante.</p></div></main><script>
+.mobile-module-switch{position:relative;margin-left:auto;display:flex;align-items:center}
+.mobile-module-switch .module-switch-trigger{margin-left:0!important;width:38px;height:38px}
+@media(min-width:800px){.mobile-module-switch{display:none}}</style></head><body><main id="app"><div style="max-width:520px;margin:10vh auto;padding:24px;color:#e8efed"><h2>Carregando Carteira…</h2><p style="color:#9aaba7">Aguarde um instante.</p></div></main><script>
 (function(){
  function showBootError(message){
   var root=document.getElementById("app");
@@ -1407,8 +1409,9 @@ function renderBackControl(){
   const app=$("#app");if(!app)return;
   const old=app.querySelector(".app-backbar");if(old)old.remove();
   if(view==="documentos"&&(DOC_FOLDER_ID||DOC_NOTE_ID)||view==="financeDocuments")return;
-  if(NAV_INDEX<=0)return;
-  app.insertAdjacentHTML("afterbegin",'<div class="app-backbar"><button type="button" class="app-back-button" onclick="backNav()" aria-label="Voltar para a tela anterior"><span class="app-back-icon" aria-hidden="true">‹</span><span>Voltar</span></button></div>');
+  const backButton=NAV_INDEX>0?'<button type="button" class="app-back-button" onclick="backNav()" aria-label="Voltar para a tela anterior"><span class="app-back-icon" aria-hidden="true">‹</span><span>Voltar</span></button>':'';
+  const mobileSwitcher='<div class="mobile-module-switch"><button type="button" class="module-switch-trigger" onclick="toggleModuleMenu(event)" aria-label="Trocar de ambiente" title="Trocar de ambiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4M4 7h16M8 21l-4-4 4-4M20 17H4"/></svg></button><div class="module-switch-menu" id="moduleSwitchMenu" hidden><button type="button" onclick="switchAppModule(\'barbearia\')">✂　Barbearia</button><button type="button" onclick="switchAppModule(\'financeiro\')">↗　Financeiro</button></div></div>';
+  app.insertAdjacentHTML("afterbegin",'<div class="app-backbar">'+backButton+mobileSwitcher+'</div>');
 }
 function trackNavRender(){
   const snapshot=captureNavState(),key=navRouteKey();
@@ -2201,7 +2204,7 @@ function grossFinanceView(){grossImportOctNov2026();grossAddProductCommissionsOc
 function toggleModuleMenu(event){if(event)event.stopPropagation();const menu=document.getElementById("moduleSwitchMenu");if(menu)menu.hidden=!menu.hidden}
 function switchAppModule(target){const menu=document.getElementById("moduleSwitchMenu");if(menu)menu.hidden=true;if(target==="financeiro"){GROSS_FORM=false;go("financeiroBruto")}else{go("painel")}}
 function openFinanceSection(key){if(key==="financeObjectives"){view="financeObjectives";FIN_FORM=null;FIN_MOV_FORM=null;FIN_DETAIL_KEY=null;document.body.classList.add("finance-mode");try{render()}catch(navError){console.error("Falha na navegação financeira:",navError)}try{financeObjectivesView()}catch(objectiveError){console.error("Falha ao abrir Objetivos:",objectiveError);const app=document.getElementById("app");if(app)app.innerHTML='<section class="finance-panel"><h2>Não foi possível carregar Objetivos</h2><p class="sub">O sistema encontrou um erro ao montar esta tela. Seus dados continuam preservados.</p><button class="btn" onclick="openFinanceSection(\'financeObjectives\')">Tentar novamente</button></section>'}scrollTo(0,0);return}if(key==="financeiroBruto"){GROSS_FORM=false;go("financeiroBruto");return}if(key==="planejamento"||key==="financeDocuments"){go(key);return}view="financeiro";FIN_FORM=null;FIN_MOV_FORM=null;FIN_DETAIL_KEY=null;FIN_TAB=key==="financeiro"?"resumo":key==="lancamentos"?"lancamentos":key;render();scrollTo(0,0)}
-document.addEventListener("click",function(event){const menu=document.getElementById("moduleSwitchMenu");if(menu&&!event.target.closest(".brand"))menu.hidden=true});
+document.addEventListener("click",function(event){const menu=document.getElementById("moduleSwitchMenu");if(menu&&!event.target.closest(".brand,.mobile-module-switch"))menu.hidden=true});
 function render(){
 const financeMode=view==="financeiroBruto"||view==="financeiro"||view==="planejamento"||view==="financeDocuments"||view==="financeObjectives";
 document.body.classList.toggle("finance-mode",financeMode);
