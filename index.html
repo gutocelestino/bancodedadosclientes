@@ -952,6 +952,7 @@ async function bootCloud(){
     cloudReady=true;await syncCloud();
   }
   cloudReady=true;
+  await loadGrossCloud();
   try{
     restoreAppPosition();
     render();
@@ -2150,20 +2151,28 @@ function planningView(){
  const year=Number(PLAN_MONTH.slice(0,4)),months=Array.from({length:12},(_,i)=>year+"-"+String(i+1).padStart(2,"0")),monthly=months.map(m=>fixedTotal+variableTotal+planInstallmentsForMonth(d,m).reduce((n,x)=>n+(Number(x.amount)||0),0)),max=Math.max(1,...monthly),yearTotal=monthly.reduce((a,b)=>a+b,0),bars=monthly.map((v,i)=>'<div class="plan-bar-col"><strong>'+(v?planMoney(v):"")+'</strong><div class="plan-bar" style="height:'+Math.max(3,v/max*90)+'px"></div><span>'+["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][i]+'</span></div>').join("");
  $("#app").innerHTML='<div class="finance-page"><div class="finance-head"><div><h1>Planejamento</h1><div class="sub">Organize o que precisa pagar e antecipe seus compromissos.</div></div><div class="plan-head-actions"><button class="btn alt" onclick="PLAN_SHOW_CALENDAR=true;PLAN_CAL_MODE=&quot;grid&quot;;render()">▦ Calendário</button></div></div><section class="plan-panel"><div class="plan-month-control"><button class="btn alt" onclick="planMoveMonth(-1)" aria-label="Mês anterior">‹</button><label>Mês de referência<input class="gross-month" type="month" value="'+PLAN_MONTH+'" onchange="PLAN_MONTH=this.value;render()"></label><button class="btn alt" onclick="planMoveMonth(1)" aria-label="Próximo mês">›</button></div><div class="plan-summary-grid"><div><span>Despesas fixas</span><strong>'+planMoney(fixedTotal)+'</strong></div><div><span>Despesas variáveis</span><strong>'+planMoney(variableTotal)+'</strong></div><div><span>Parcelas do mês</span><strong>'+planMoney(installmentTotal)+'</strong></div><div><span>Total previsto</span><strong>'+planMoney(total)+'</strong></div></div></section>'+form+'<section class="plan-panel"><div class="plan-section-head"><div><h2>Despesas fixas</h2><p>Contas que se repetem todo mês.</p></div><button class="btn" onclick="planOpenForm(\'fixed\')">+ Adicionar</button></div>'+fixedRows+'</section><section class="plan-panel"><div class="plan-section-head"><div><h2>Despesas variáveis</h2><p>Gastos que podem mudar de valor.</p></div><button class="btn" onclick="planOpenForm(\'variable\')">+ Adicionar</button></div>'+variableRows+'</section><section class="plan-panel"><div class="plan-section-head"><div><h2>Meus cartões</h2><p>Acompanhe limites, fechamento e vencimento.</p></div><button class="btn" onclick="planOpenForm(\'card\')">+ Novo cartão</button></div>'+cardRows+'</section><section class="plan-panel"><div class="plan-section-head"><div><h2>Parcelas do mês</h2><p>Compras parceladas e compromissos que continuam nos próximos meses.</p></div><button class="btn" onclick="planOpenForm(\'installment\')">+ Nova compra</button></div>'+installmentRows+'</section><section class="plan-panel"><h2>Planejamento anual · '+year+'</h2><p>Previsão mensal com despesas fixas, variáveis e parcelas.</p><div class="plan-chart">'+bars+'</div><div class="plan-total">Total previsto no ano: '+planMoney(yearTotal)+'</div></section></div>';
 }
-const GROSS_KEY="carteira_gross_entries_v1";let GROSS_MONTH=new Date().toISOString().slice(0,7),GROSS_FORM=false;
-function grossStore(){
+const GROSS_KEY="carteira_gross_entries_v1";let GROSS_MONTH=new Date().toISOString().slice(0,7),GROSS_FORM=false,GROSS_DATA={entries:[]},GROSS_SYNC_QUEUE=Promise.resolve();
+function grossStore(){return GROSS_DATA&&Array.isArray(GROSS_DATA.entries)?GROSS_DATA:{entries:[]}}
+function grossSave(data){
+  GROSS_DATA=data&&Array.isArray(data.entries)?data:{entries:[]};
+  try{localStorage.setItem(GROSS_KEY,JSON.stringify(GROSS_DATA))}catch(e){}
+  if(cloudUser&&cloudReady){
+    const snapshot=JSON.parse(JSON.stringify(GROSS_DATA));
+    GROSS_SYNC_QUEUE=GROSS_SYNC_QUEUE.then(async()=>{
+      const {error}=await sb.from("finance_gross_entries").upsert({user_id:cloudUser.id,data:snapshot,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+      if(error){console.error("Finance gross sync:",error);toast("Não consegui sincronizar as entradas brutas.");}
+    }).catch(error=>{console.error("Finance gross sync:",error);toast("Não consegui sincronizar as entradas brutas.")});
+  }
+}
+async function loadGrossCloud(){
   let local={entries:[]};
   try{const x=JSON.parse(localStorage.getItem(GROSS_KEY)||"{}");if(Array.isArray(x.entries))local=x}catch(e){}
-  if(S&&S.financeGross&&Array.isArray(S.financeGross.entries))return S.financeGross;
-  if(local.entries.length){
-    if(S){S.financeGross=local;if(cloudUser&&cloudReady)save()}
-    return local;
-  }
-  return {entries:[]};
-}
-function grossSave(data){
-  try{localStorage.setItem(GROSS_KEY,JSON.stringify(data))}catch(e){}
-  if(S){S.financeGross=data;if(cloudUser&&cloudReady)save()}
+  if(!cloudUser){GROSS_DATA=local;return}
+  const {data,error}=await sb.from("finance_gross_entries").select("data").eq("user_id",cloudUser.id).maybeSingle();
+  if(error){console.error("Finance gross load:",error);GROSS_DATA=local;return}
+  if(data&&data.data&&Array.isArray(data.data.entries))GROSS_DATA=data.data;
+  else{GROSS_DATA=local;if(local.entries.length)grossSave(local)}
+  try{localStorage.setItem(GROSS_KEY,JSON.stringify(GROSS_DATA))}catch(e){}
 }
 function grossMoney(n){return new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(n)||0)}
 function grossMonthLabel(m){if(!m)return"";const [y,mo]=m.split("-").map(Number);return new Date(y,mo-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}
