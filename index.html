@@ -953,6 +953,7 @@ async function bootCloud(){
   }
   cloudReady=true;
   await loadGrossCloud();
+  await loadFinanceObjectivesCloud();
   try{
     restoreAppPosition();
     render();
@@ -1871,8 +1872,39 @@ function finObjLoad(){
   return raw.map((a,i)=>({id:String(a.id||"area"+i),name:String(a.name||"Área sem nome"),goals:(Array.isArray(a.goals)?a.goals:[]).map((g,j)=>({id:String(g.id||"obj"+i+"_"+j),name:String(g.name||"Objetivo sem nome"),description:String(g.description||""),target:Math.max(0,Number(g.target)||0),saved:Math.max(0,Number(g.saved)||0),date:String(g.date||""),priority:["Baixa","Média","Alta"].includes(g.priority)?g.priority:"Média",tasks:Array.isArray(g.tasks)?g.tasks:[],needs:[],done:!!g.done,images:Array.isArray(g.images)?g.images:[],collapsed:g.collapsed!==false}))}));
  }catch(e){console.error("Erro ao ler objetivos",e);return []}
 }
+let FIN_OBJ_SYNC_QUEUE=Promise.resolve();
+function mergeFinanceObjectives(localData,cloudData){
+ const merged=(Array.isArray(localData)?localData:[]).map(a=>({...a,goals:Array.isArray(a.goals)?a.goals.map(g=>({...g})):[]}));
+ (Array.isArray(cloudData)?cloudData:[]).forEach(ca=>{
+  let area=merged.find(a=>String(a.id)===String(ca.id));
+  if(!area){merged.push({...ca,goals:Array.isArray(ca.goals)?ca.goals.map(g=>({...g})):[]});return}
+  if(!area.name&&ca.name)area.name=ca.name;
+  if(!Array.isArray(area.goals))area.goals=[];
+  (Array.isArray(ca.goals)?ca.goals:[]).forEach(cg=>{
+   const existing=area.goals.find(g=>String(g.id)===String(cg.id));
+   if(!existing)area.goals.push({...cg});
+  });
+ });
+ return merged;
+}
+async function loadFinanceObjectivesCloud(){
+ let local=[];try{const raw=JSON.parse(localStorage.getItem(FIN_OBJ_KEY)||"[]");if(Array.isArray(raw))local=raw}catch(e){}
+ if(!cloudUser){return}
+ const {data,error}=await sb.from("finance_objectives").select("data").eq("user_id",cloudUser.id).maybeSingle();
+ if(error){console.error("Finance objectives load:",error);return}
+ const remote=data&&Array.isArray(data.data)?data.data:[];
+ const merged=mergeFinanceObjectives(local,remote);
+ try{localStorage.setItem(FIN_OBJ_KEY,JSON.stringify(merged))}catch(e){}
+ if(merged.length)await saveFinanceObjectivesCloud(merged);
+}
+async function saveFinanceObjectivesCloud(data){
+ if(!cloudUser||!cloudReady)return;
+ const snapshot=JSON.parse(JSON.stringify(data));
+ const {error}=await sb.from("finance_objectives").upsert({user_id:cloudUser.id,data:snapshot,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+ if(error){console.error("Finance objectives sync:",error);toast("Não consegui sincronizar os objetivos.");}
+}
 function finObjSave(data){
- try{localStorage.setItem(FIN_OBJ_KEY,JSON.stringify(data));return true}
+ try{localStorage.setItem(FIN_OBJ_KEY,JSON.stringify(data));if(cloudUser&&cloudReady){const snapshot=JSON.parse(JSON.stringify(data));FIN_OBJ_SYNC_QUEUE=FIN_OBJ_SYNC_QUEUE.then(()=>saveFinanceObjectivesCloud(snapshot)).catch(e=>console.error("Finance objectives sync:",e))}return true}
  catch(e){toast("Não consegui salvar. Verifique o espaço disponível no navegador.");return false}
 }
 function finObjMoney(v){return new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(v)||0)}
