@@ -771,7 +771,13 @@ nav .brand .finance-money-logo svg circle{
 .mobile-module-switch{position:relative;margin-left:auto;display:flex;align-items:center;flex:0 0 auto;z-index:31}
 .mobile-module-switch .module-switch-trigger{margin-left:0!important;width:42px!important;height:42px!important;min-width:42px!important}
 .mobile-module-switch .module-switch-menu{right:0;top:calc(100% + 8px)}
-@media(min-width:800px){.mobile-module-switch{display:none!important}.mobile-brand-name{display:none}}</style></head><body><main id="app"><div style="max-width:520px;margin:10vh auto;padding:24px;color:#e8efed"><h2>Carregando Carteira…</h2><p style="color:#9aaba7">Aguarde um instante.</p></div></main><script>
+@media(min-width:800px){.mobile-module-switch{display:none!important}.mobile-brand-name{display:none}}.mobile-app-header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:40;min-height:48px;margin:0 0 14px;padding:2px 0}
+.mobile-app-identity{display:flex;align-items:center;gap:10px;font-family:"Instrument Serif",Georgia,serif;font-size:27px;color:var(--fg)}
+.mobile-app-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#A3C98A;color:#111;font:700 20px Manrope,sans-serif}
+.mobile-app-header .mobile-module-switch{position:relative;margin-left:auto;display:flex;align-items:center;flex:0 0 auto;z-index:41}
+.mobile-app-header .module-switch-trigger{margin:0!important;width:42px!important;height:42px!important;min-width:42px!important;display:grid!important}
+.mobile-app-header .module-switch-menu{right:0;top:calc(100% + 8px)}
+@media(min-width:800px){.mobile-app-header{display:none!important}}</style></head><body><main id="app"><div style="max-width:520px;margin:10vh auto;padding:24px;color:#e8efed"><h2>Carregando Carteira…</h2><p style="color:#9aaba7">Aguarde um instante.</p></div></main><script>
 (function(){
  function showBootError(message){
   var root=document.getElementById("app");
@@ -1412,11 +1418,14 @@ function restoreAppPosition(){
 
 function renderBackControl(){
   const app=$("#app");if(!app)return;
-  const old=app.querySelector(".app-backbar");if(old)old.remove();
-  if(view==="documentos"&&(DOC_FOLDER_ID||DOC_NOTE_ID)||view==="financeDocuments")return;
-  const backButton=NAV_INDEX>0?'<button type="button" class="app-back-button" onclick="backNav()" aria-label="Voltar para a tela anterior"><span class="app-back-icon" aria-hidden="true">‹</span><span>Voltar</span></button>':'<span class="mobile-brand-name">Carteira</span>';
-  const mobileSwitcher='<div class="mobile-module-switch"><button type="button" class="module-switch-trigger" onclick="toggleMobileModuleMenu(event)" aria-label="Trocar de ambiente" title="Trocar de ambiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4M4 7h16M8 21l-4-4 4-4M20 17H4"/></svg></button><div class="module-switch-menu" id="mobileModuleSwitchMenu" hidden><button type="button" onclick="switchAppModule(\'barbearia\')">✂　Barbearia</button><button type="button" onclick="switchAppModule(\'financeiro\')">↗　Financeiro</button></div></div>';
-  app.insertAdjacentHTML("afterbegin",'<div class="app-backbar">'+backButton+mobileSwitcher+'</div>');
+  app.querySelectorAll(".mobile-app-header,.app-backbar").forEach(node=>node.remove());
+  const financeMode=view==="financeiroBruto"||view==="financeiro"||view==="planejamento"||view==="financeDocuments"||view==="financeObjectives";
+  const appName=financeMode?"Financeiro":"Carteira";
+  const mobileHeader='<div class="mobile-app-header"><div class="mobile-app-identity"><span class="mobile-app-mark" aria-hidden="true">▣</span><span>'+appName+'</span></div><div class="mobile-module-switch"><button type="button" class="module-switch-trigger" onclick="toggleMobileModuleMenu(event)" aria-label="Trocar de ambiente" title="Trocar de ambiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4M4 7h16M8 21l-4-4 4-4M20 17H4"/></svg></button><div class="module-switch-menu" id="mobileModuleSwitchMenu" hidden><button type="button" onclick="switchAppModule(\'barbearia\')">✂　Barbearia</button><button type="button" onclick="switchAppModule(\'financeiro\')">↗　Financeiro</button></div></div></div>';
+  app.insertAdjacentHTML("afterbegin",mobileHeader);
+  if(NAV_INDEX>0&&!(view==="documentos"&&(DOC_FOLDER_ID||DOC_NOTE_ID))&&view!=="financeDocuments"){
+    app.insertAdjacentHTML("afterbegin",'<div class="app-backbar"><button type="button" class="app-back-button" onclick="backNav()" aria-label="Voltar para a tela anterior"><span class="app-back-icon" aria-hidden="true">‹</span><span>Voltar</span></button></div>');
+  }
 }
 function trackNavRender(){
   const snapshot=captureNavState(),key=navRouteKey();
