@@ -877,7 +877,7 @@ function waDecember2026(c){
   return "https://wa.me/"+d+"?text="+encodeURIComponent(message);
 }
 function waDirect(c){let d=(c.phone||"").replace(/\D/g,"");if(d.length<10)return null;if(d.length<=11)d="55"+d;return "https://wa.me/"+d;}
-function waNewClient(c){let d=(c.phone||"").replace(/\D/g,"");if(d.length<10)return null;if(d.length<=11)d="55"+d;const firstName=(c.name||"").trim().split(/\s+/)[0]||"tudo bem";const message="Olá, "+firstName+"! Tudo certo? 👊🏼\n\nAqui é a Martha, assistente do Guto, da Brond’s Barbearia.\n\nPassando para agradecer pela confiança e pela visita! Foi um prazer receber você por aqui.\n\nQueria saber: gostou do atendimento e do resultado do corte? Ficou como você esperava?\n\nSua opinião é muito importante para nós e ajuda a melhorar cada vez mais a experiência dos nossos clientes. 🤝🏼";return "https://wa.me/"+d+"?text="+encodeURIComponent(message);}
+function waNewClient(c){let d=(c.phone||"").replace(/\D/g,"");if(d.length<10)return null;if(d.length<=11)d="55"+d;const firstName=(c.name||"").trim().split(/\s+/)[0]||"tudo bem";const message="Olá, "+firstName+"! Tudo bem? 👊🏼\n\nAqui é a Martha, assistente do Guto, da Brond’s Barbearia.\n\nPassando para saber: gostou do atendimento e do resultado do corte? Ficou como você esperava?\n\nSeu feedback é muito importante pra nós! Inclusive, com sua autorização, podemos compartilhar sua experiência no nosso Instagram para que outras pessoas conheçam um pouco do nosso trabalho. 🤝🏼";return "https://wa.me/"+d+"?text="+encodeURIComponent(message);}
 /* persistência: db (privado do usuário) com fallback em localStorage */
 function save(){
   try{localStorage.setItem("carteira",JSON.stringify(S))}catch(e){}
